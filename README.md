@@ -23,6 +23,12 @@ Youssef Allam and Aml Tarek.
 The synchronization algorithms are our own code. The FFT, convolutional encoder and Viterbi decoder come
 from MATLAB.
 
+## How it works
+
+One simulated packet, followed through the transmitter, the channel and the nine receiver stages:
+
+![Block diagram of the whole process, with the signals of one packet](docs/block_diagram.png)
+
 ## Requirements
 
 - MATLAB (we used R2025b)

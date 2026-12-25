@@ -2,7 +2,16 @@
 \label{sec:arch}
 
 Each of the nine stages of the brief is a separate function with its own inputs and outputs
-(Table~\ref{tab:chain}), so it can be tested alone.
+(Table~\ref{tab:chain}), so it can be tested alone. Figure~\ref{fig:blocks} follows one simulated packet
+through the whole chain.
+
+\begin{figure}[p]
+  \centering
+  \includegraphics[angle=90,width=\linewidth]{figures/block_diagram.pdf}
+  \caption{Block diagram of the whole process, with the signals of one simulated packet (24 Mbit/s, medium
+    channel, 22 dB, 200 kHz CFO).}
+  \label{fig:blocks}
+\end{figure}
 
 \begin{table}[htbp]
   \centering
