@@ -1,0 +1,21 @@
+\chapter{Conclusion}
+\label{ch:conclusion}
+
+We built the whole chain of the brief: the synchronization algorithms as separate modules, channel
+estimation, equalization and Viterbi decoding, and the integrated receiver for all eight rates. All 119
+unit tests and 37 system tests pass in full mode, and the seven required system conditions behave as
+expected.
+
+At a packet error rate of 10\,\% with 1000-octet packets, the receiver needs from 3.5~dB (6~Mbit/s) to
+19.9~dB (54~Mbit/s) on the flat channel, and 1.6 to 2.0~dB more on the \texttt{medium} multipath
+channel. Most of the distance to ideal decoding comes from the channel estimate (about 1.5~dB) and the
+pilot phase tracking (about 2.4~dB at 12~Mbit/s), not from synchronization.
+
+In fixed point, 8 input bits, 8 NCO amplitude bits and 8 CORDIC iterations lose at most 0.09~dB against
+floating point. The AGC lets the receiver work from $-70$ to $+10$~dBFS with a 10-bit converter.
+
+The decision matrix fixed the settings. Two results are worth remembering: ZF and MMSE are identical
+with our demapper, and pilot tracking is what makes long packets work at all.
+
+The next things we would improve are smoothing the pilot phase over several symbols, a better channel
+estimate, and LTF timing that finds a weak first path.

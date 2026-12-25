@@ -1,0 +1,18 @@
+flat    6 Mbit/s: 3.5 dB
+flat    9 Mbit/s: 4.4 dB
+flat   12 Mbit/s: 6.7 dB
+flat   18 Mbit/s: 8.7 dB
+flat   24 Mbit/s: 11.4 dB
+flat   36 Mbit/s: 14.6 dB
+flat   48 Mbit/s: 18.4 dB
+flat   54 Mbit/s: 19.9 dB
+medium 12 Mbit/s: 8.3 dB
+medium 24 Mbit/s: 13.2 dB
+medium 54 Mbit/s: 21.9 dB
+union bound, Es/N0 3 dB: PER 0.496
+union bound, Es/N0 4 dB: PER 0.033
+check_snr_gap, ideal channel: PER 10 % at Es/N0 3.5 dB
+check_snr_gap, 2-symbol channel estimate: PER 10 % at Es/N0 5.0 dB
+check_snr_gap, full receiver: PER 10 % at Es/N0 7.4 dB
+check_snr_gap, perfect sync, tracking on: PER 10 % at Es/N0 7.5 dB
+check_snr_gap, perfect sync, tracking off: PER 10 % at Es/N0 5.1 dB

@@ -1,0 +1,9 @@
+12 Mbit/s, 1000 octets, flat, no CFO, 150 packets per point. Es/N0 per active subcarrier (SNR over 20 MHz is 0.9 dB lower).
+Packet error rate. Run: check_snr_gap(projectFolder,1) and check_snr_gap(projectFolder,2).
+Es/N0 dB | ideal channel | 2-symbol channel estimate | full receiver | perfect sync, tracking on | perfect sync, tracking off
+3 | 0.38   | 1.00  | 1.00  | 1.00  | 1.00
+4 | 0.027  | 0.90  | 1.00  | 1.00  | 0.787
+5 | 0      | 0.113 | 0.973 | 0.98  | 0.12
+6 | 0      | 0.007 | 0.72  | 0.687 | 0
+7 | 0      | 0     | 0.167 | 0.187 | 0
+8 | 0      | 0     | 0.053 | 0.047 | 0

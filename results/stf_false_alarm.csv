@@ -1,0 +1,3 @@
+# stf_false_alarm, git a71e13c, seed 5100, MATLAB 2025b
+records,samplesPerRecord,falseAlarms,rate,upper95
+20000,2000,0,0,0.000149775396222962

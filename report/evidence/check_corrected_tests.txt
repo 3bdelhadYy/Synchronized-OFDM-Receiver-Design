@@ -1,0 +1,38 @@
+coarse: CFO +300000 Hz, nBefore   0: error (mod 1.25 MHz) 119.36 Hz, lost 0
+coarse: CFO +300000 Hz, nBefore   8: error (mod 1.25 MHz) 0.00 Hz, lost 0
+coarse: CFO +300000 Hz, nBefore  16: error (mod 1.25 MHz) 0.00 Hz, lost 0
+coarse: CFO +300000 Hz, nBefore  24: error (mod 1.25 MHz) 0.00 Hz, lost 0
+coarse: CFO +300000 Hz, nBefore  30: error (mod 1.25 MHz) 0.00 Hz, lost 0
+coarse: CFO +300000 Hz, nBefore  40: error (mod 1.25 MHz) 0.00 Hz, lost 0
+coarse: CFO +300000 Hz, nBefore 100: error (mod 1.25 MHz) 0.00 Hz, lost 0
+coarse: CFO -300000 Hz, nBefore   0: error (mod 1.25 MHz) 119.36 Hz, lost 0
+coarse: CFO -300000 Hz, nBefore   8: error (mod 1.25 MHz) 0.00 Hz, lost 0
+coarse: CFO -300000 Hz, nBefore  16: error (mod 1.25 MHz) 0.00 Hz, lost 0
+coarse: CFO -300000 Hz, nBefore  24: error (mod 1.25 MHz) 0.00 Hz, lost 0
+coarse: CFO -300000 Hz, nBefore  30: error (mod 1.25 MHz) 0.00 Hz, lost 0
+coarse: CFO -300000 Hz, nBefore  40: error (mod 1.25 MHz) 0.00 Hz, lost 0
+coarse: CFO -300000 Hz, nBefore 100: error (mod 1.25 MHz) 0.00 Hz, lost 0
+coarse: CFO +640000 Hz, nBefore   0: error (mod 1.25 MHz) 119.36 Hz, lost 1
+coarse: CFO +640000 Hz, nBefore   8: error (mod 1.25 MHz) 0.00 Hz, lost 1
+coarse: CFO +640000 Hz, nBefore  16: error (mod 1.25 MHz) 0.00 Hz, lost 1
+coarse: CFO +640000 Hz, nBefore  24: error (mod 1.25 MHz) 0.00 Hz, lost 1
+coarse: CFO +640000 Hz, nBefore  30: error (mod 1.25 MHz) 0.00 Hz, lost 1
+coarse: CFO +640000 Hz, nBefore  40: error (mod 1.25 MHz) 0.00 Hz, lost 1
+coarse: CFO +640000 Hz, nBefore 100: error (mod 1.25 MHz) 0.00 Hz, lost 1
+coarse: CFO -700000 Hz, nBefore   0: error (mod 1.25 MHz) 119.36 Hz, lost 1
+coarse: CFO -700000 Hz, nBefore   8: error (mod 1.25 MHz) 0.00 Hz, lost 1
+coarse: CFO -700000 Hz, nBefore  16: error (mod 1.25 MHz) 0.00 Hz, lost 1
+coarse: CFO -700000 Hz, nBefore  24: error (mod 1.25 MHz) 0.00 Hz, lost 1
+coarse: CFO -700000 Hz, nBefore  30: error (mod 1.25 MHz) 0.00 Hz, lost 1
+coarse: CFO -700000 Hz, nBefore  40: error (mod 1.25 MHz) 0.00 Hz, lost 1
+coarse: CFO -700000 Hz, nBefore 100: error (mod 1.25 MHz) 0.00 Hz, lost 1
+cut STF:  80 samples: status no_packet, 1 values of M above 0.3
+cut STF: 100 samples: status no_packet, 21 values of M above 0.3
+cut STF: 110 samples: status no_packet, 31 values of M above 0.3
+cut STF: 111 samples: status no_ltf, 32 values of M above 0.3
+cut STF: 112 samples: status no_ltf, 33 values of M above 0.3
+cut STF: 120 samples: status no_ltf, 41 values of M above 0.3
+cut STF: 160 samples: status no_ltf, 81 values of M above 0.3
+traceback: K  102, 300 words: packet errors tb35 225, tb96 201, ML 201; differ from ML tb35 173, tb96 9
+traceback: K  214, 300 words: packet errors tb35 261, tb96 243, ML 242; differ from ML tb35 224, tb96 81
+traceback: K 1000, 300 words: packet errors tb35 299, tb96 296, ML 296; differ from ML tb35 299, tb96 166

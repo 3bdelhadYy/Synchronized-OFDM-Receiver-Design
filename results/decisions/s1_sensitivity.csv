@@ -1,0 +1,20 @@
+# s1_sensitivity, git ff92dee (uncommitted: agc/), seed 1900, MATLAB 2025b
+decision,criterion,weightFactor,winner,total,changes,winnerWithoutRejection,changesWithoutRejection
+D8 inputBits,snrLossDb,0.5,8,4.57727272727273,0,8,0
+D8 inputBits,snrLossDb,1.5,8,4.82272727272727,0,8,0
+D8 inputBits,cfoRmsHz,0.5,8,4.65,0,8,0
+D8 inputBits,cfoRmsHz,1.5,8,4.75,0,8,0
+D8 inputBits,cost,0.5,8,4.85,0,8,0
+D8 inputBits,cost,1.5,8,4.55,0,8,0
+D8 ncoAmpBits,snrLossDb,0.5,8,5,0,8,0
+D8 ncoAmpBits,snrLossDb,1.5,8,5,0,8,0
+D8 ncoAmpBits,cfoRmsHz,0.5,8,5,0,8,0
+D8 ncoAmpBits,cfoRmsHz,1.5,8,5,0,8,0
+D8 ncoAmpBits,cost,0.5,8,5,0,8,0
+D8 ncoAmpBits,cost,1.5,8,5,0,8,0
+D8 cordicIter,snrLossDb,0.5,8,5,0,8,0
+D8 cordicIter,snrLossDb,1.5,8,5,0,8,0
+D8 cordicIter,cfoRmsHz,0.5,8,5,0,8,0
+D8 cordicIter,cfoRmsHz,1.5,8,5,0,8,0
+D8 cordicIter,cost,0.5,8,5,0,8,0
+D8 cordicIter,cost,1.5,8,5,0,8,0

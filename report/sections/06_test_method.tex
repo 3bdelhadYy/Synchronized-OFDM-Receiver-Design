@@ -1,0 +1,209 @@
+\chapter{Test Method}
+\label{ch:testmethod}
+
+\section{Rules we followed}
+
+\begin{enumerate}
+  \item The tests of a module were written separately from the module, from its written interface.
+  \item Every expected value comes from the standard, from analysis, or from an input we chose
+        ourselves (a known offset, channel or bit string). It is never copied from the output of the
+        module under test. Where a test needs a reference computation, it is a second, plain-loop
+        implementation inside the test file.
+  \item Every random test sets its seed.
+  \item Tests with random trials have a quick mode with few trials and a full mode with more. All
+        are run with \path{tests/run_tests.m}.
+\end{enumerate}
+
+\section{Reference data from Annex G, and one inconsistency}
+
+The standard contains a complete worked example in Annex G (36~Mbit/s, 100 octets). We typed the
+needed tables into \path{tests/data/annexg.m}. These tables do not agree with each other on the
+scrambler seed. The text of the example (clause G.5.2) states the initial state 1011101, and the
+scrambling sequence, the scrambled bits and the frequency-domain symbol (Tables G.15, G.17 and G.22)
+follow it. The DATA samples of the complete packet in Table G.24 instead match the all-ones seed
+1111111. This is our reading of the 1999 edition. We therefore test each table with its own seed:
+Tables G.15, G.17 and G.22 with 1011101 and Table G.24 with 1111111.
+
+\section{Unit tests and where the expected values come from}
+
+\subsection{Transmitter, parameters and channel}
+
+See Table~\ref{tab:txtests}.
+
+\begin{longtable}{L{3.8cm}L{10.6cm}}
+  \caption{Transmitter and channel tests.}\label{tab:txtests}\\
+  \toprule
+  Test file & Source of the expected values \\
+  \midrule
+  \endfirsthead
+  \toprule
+  Test file & Source of the expected values \\
+  \midrule
+  \endhead
+  \bottomrule
+  \endfoot
+  \path{test_annexg} & Annex G tables: SIGNAL bits, scrambling sequence, scrambled bits, first
+    frequency-domain symbol (tolerance 0.001) and the packet samples (tolerance 0.0015). The
+    Table G.24 samples at field boundaries are skipped because the standard windows them and we do
+    not. \\
+  \path{test_preamble} & STF and LTF subcarrier values typed again from the standard; ten periods of
+    16, a 32-sample guard and two equal long symbols. \\
+  \path{test_config} & Subcarrier lists, rate table and puncturing patterns written out by hand; the
+    pilot polarity from a second shift-register model. \\
+  \path{test_tx_chain} & The 127-bit scrambler sequence printed in the standard; reference models in
+    the test for scrambler, encoder (generator taps), puncturing, interleaver equations,
+    constellations and OFDM modulation. Every constellation must have unit mean energy. \\
+  \path{test_channel} & The definitions in~\eqref{eq:model}: phase ramp, added zeros, convolution,
+    profile energy and delays, noise variance $P_s/10^{\mathrm{SNR}/10}$ checked on $10^5$
+    samples within 5\,\%. \\
+\end{longtable}
+
+\subsection{Synchronization}
+
+See Table~\ref{tab:synctests}.
+
+\begin{longtable}{L{3.8cm}L{10.6cm}}
+  \caption{Synchronization tests.}\label{tab:synctests}\\
+  \toprule
+  Test file & Cases and source of the expected values \\
+  \midrule
+  \endfirsthead
+  \toprule
+  Test file & Cases and source of the expected values \\
+  \midrule
+  \endhead
+  \bottomrule
+  \endfoot
+  \path{test_stf_detection} & $P$, $E_1$, $E_2$, $M$ against a direct double loop. Constant input
+    gives $M = 1$, zero input gives $M = 0$ without NaN. On a clean STF $M > 0.999$ where the whole
+    window is inside it, and the plateau must overlap the true STF for several offsets. Detection
+    rate from 20 down to $-15$~dB (at least 95\,\% at the higher SNRs). Noise-only records of 2000
+    samples (30 quick, 300 full) must give no false alarm. A 32-sample periodic burst crosses the
+    threshold but is too short to count, while the 160-sample STF is found. The plateau rule against
+    a plain loop on 200 mixed signals. \\
+  \path{test_coarse_cfo} & Known offsets $0$, $\pm200$, $\pm600$~kHz applied to a clean STF; 700~kHz
+    must give $700 - 1250 = -550$~kHz. RMS error must fall as SNR goes 0, 10, 20~dB. After
+    correction the noiseless residual is zero. Correction must undo the offset function exactly. \\
+  \path{test_fine_cfo} & Known offsets inside $\pm156.25$~kHz exactly; offsets outside must appear
+    wrapped by multiples of 312.5~kHz; NaN when the LTF does not fit. RMS error at 10~dB at most
+    1.4 times the formula of Chapter~\ref{ch:sync}. Coarse plus fine must have a smaller mean error
+    than coarse alone at 10~dB. \\
+  \path{test_ltf_timing} & Known leading zeros for all three methods; second peak exactly 64 later
+    with $\rho = 1$; on each channel profile the first-path rule against a plain-loop version of the
+    same rule; RMS timing error at 10~dB at most 0.5 sample; noise only must not be accepted (the
+    chance that $\rho \ge 0.2$ for noise is about $0.8^{63} \approx 10^{-6}$ per lag); search ranges
+    that leave the buffer are clipped. \\
+  \path{test_cp_timing} & Symbols built at known positions; a nominal start off by up to $\pm4$ must
+    be corrected; metric against a direct loop, equal to 1 at the true boundary; exact offset in at
+    least 95\,\% of trials at 18~dB. The valid back-off values from~\eqref{eq:backoff}; on the
+    \texttt{medium} channel, \eqref{eq:freqmodel} must hold inside that range and clearly fail
+    outside it. \\
+\end{longtable}
+
+\subsection{Channel estimation, equalization and decoding}
+
+See Table~\ref{tab:rxtests}.
+
+\begin{longtable}{L{3.8cm}L{10.6cm}}
+  \caption{Demodulation and decoding tests.}\label{tab:rxtests}\\
+  \toprule
+  Test file & Cases and source of the expected values \\
+  \midrule
+  \endfirsthead
+  \toprule
+  Test file & Cases and source of the expected values \\
+  \midrule
+  \endhead
+  \bottomrule
+  \endfoot
+  \path{test_ofdm_demod} & Clean packet gives back the transmitted grid; back-off $b$ gives the
+    phase slope $e^{-j2\pi kb/64}$; short input is flagged. \\
+  \path{test_channel_estimation} & Noiseless estimate equals the FFT of the known channel times the
+    back-off slope. Under noise the mean noise estimate must be $64\sigma^2$ and the mean squared
+    error of $\hat H$ must be $32\sigma^2$, within five standard errors. \\
+  \path{test_equalizer} & ZF and MMSE formulas on a hand-made channel with a zero and a deep null;
+    $g$ and $v$ confirmed by Monte Carlo; known phases on the pilots must be recovered and removed;
+    the off switch leaves the input unchanged. \\
+  \path{test_demapper} & LLR signs for every constellation point; values against an exhaustive
+    search over all points; finite output for zero and infinite variance; scaling with $g$. \\
+  \path{test_decoding} & Deinterleaver and depuncturer against index arithmetic; Viterbi with chosen
+    bit flips; all rates with three lengths for SIGNAL, plus bad parity, rate and length; five
+    scrambler seeds and the zero state; DATA with mostly padding in the last symbol, and noisy DATA
+    (10 and 90 pad bits, 100 packets quick and 500 full) against a reference decoder with full-length
+    traceback: identical at 10~dB, and at 5~dB at most 5\,\% of the packets more in error. \\
+\end{longtable}
+
+\subsection{Fixed point}
+
+\path{test_fixed_arithmetic} tests each integer block against values worked out by hand, against the
+same formula in double precision with an error bound, and bit for bit against the reference model in
+\path{fixed/ref/}. \path{test_fixed_receiver} is a system test that runs both receivers on the same
+packets: same status, same LTF and SIGNAL start, and a CFO difference within the bounds of
+Chapter~\ref{ch:fixed}. It also checks noise-only, very weak noise and cut inputs, the saturation counts of an
+overdriven input, that very short input words are clearly worse, and that the reported CFO is the
+one the oscillator applies.
+
+\subsection{Automatic gain control}
+
+\path{test_agc} takes its expected gains from target minus input level and the limits from the
+configuration, and checks causality, settling inside the STF, level steps, zero input, noise only, a
+constant gain from the LTF to the end of the packet and release before a second packet.
+\path{test_agc_receiver} puts the AGC in front of the receiver: at least 95\,\% of packets error-free
+at very different levels, with synchronization no worse than without the AGC.
+
+\section{System tests}
+
+The complete receiver is tested through \path{experiments/simulate_link.m}, which sends one packet
+through transmitter, channel and receiver. Payload, scrambler seed and noise come from separate
+random streams derived from one seed, so a single failing packet can be repeated. The seven
+conditions of~\cite{brief}, the multipath cases and the failure cases are listed with their expected
+behaviour in Chapter~\ref{ch:system-tests}.
+
+\section{Three tests that were wrong}
+\label{sec:wrongtests}
+
+These measurements were made with the first default settings (threshold 0.3, run 32).
+
+Three tests failed because the expected result in the test was wrong, not the module. We changed each
+one only after a separate measurement showed why. The measurements can be repeated with
+\path{report/evidence/check_corrected_tests.m}; its output is saved next to it in
+\path{check_corrected_tests.txt}.
+
+\paragraph{Coarse CFO near the limit.} System condition 7 expected the noiseless coarse estimate for
+640 and 700~kHz to be exactly 1.25~MHz from the truth. With the packet starting at the first sample of
+the buffer it was off by about 119~Hz. Repeating the run with samples in front of the packet gave
+119.36~Hz with none and 0.00~Hz with 8 or more, also at $\pm300$~kHz, so the cause is not the wrap.
+At the buffer start the plateau is cut, and two samples of the LTF enter the middle half that is
+averaged. The limit in the test is now 1~kHz, which still proves the 1.25~MHz shift.
+
+\paragraph{Packet cut inside the STF.} A failure test cut the packet after 120 samples and expected
+\texttt{no\_packet}. But 120 samples of STF are enough to detect: $M$ is above 0.3 for 41
+consecutive positions, more than the 32 required, and this is already true from 111 samples. The
+detector was right, and the correct result is \texttt{no\_ltf}. The test now has a cut at 100 samples
+(21 positions, \texttt{no\_packet}) and one at 120 (\texttt{no\_ltf}). With the final run length of 16
+the short cut is at 90 samples.
+
+\paragraph{Decoder reference.} The reference decoder in \path{test_decoding} used a traceback length
+of 35, while the module uses 96, and the two disagreed on noisy packets. To see which was right we
+compared both with maximum likelihood decoding (traceback over the whole word) on 300 noisy words of
+102 bits, half of them punctured to rate 2/3. Traceback 35 gave 225 word errors, traceback 96 gave
+201 and maximum likelihood gave 201. The reference was the weaker decoder. It now traces back over
+the whole word.
+
+At much longer words and very high noise, traceback 96 is still not identical to maximum likelihood
+in every word, although the error counts differ by at most one in this run.
+
+\section{BER measurement}
+
+The final curves are produced by \path{experiments/exp_ber.m}, which runs the complete receiver
+through \path{simulate_link} and adds packets at each SNR in batches of 100 until there are 100
+packet errors or 500 packets. The interactive sweep in the interface uses
+\path{experiments/ber_sweep.m}, which stops on a number of bit errors. In both, the noise and payload
+of a packet are fixed by the seed. When $e$ errors are seen in $n_t$ trials we also report the
+one-sided 95\,\% Clopper--Pearson upper bound~\cite{clopper1934}, the value $p_u$ with
+\begin{equation}
+  \sum_{i=0}^{e} \binom{n_t}{i} p_u^{\,i} (1-p_u)^{n_t - i} = 0.05 .
+\end{equation}
+For $e = 0$ this is $p_u = 1 - 0.05^{1/n_t} \approx 3/n_t$, which is what we report instead of
+``BER $= 0$''. The bound assumes independent trials. Viterbi bit errors come in bursts, so the bit
+bound is optimistic and the packet error bound is the safer one.

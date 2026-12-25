@@ -1,0 +1,180 @@
+\chapter{System Model and Packet Format}
+\label{ch:system}
+
+All signals are complex baseband samples at $f_s = 20$~MHz. In the equations, sample indices start
+at $n = 0$. The MATLAB code uses 1-based indices, so every start position in the code is one larger
+than here.
+
+\section{Received signal}
+
+Let $s[n]$ be the transmitted packet and $h[l]$, $l = 0,\dots,L_h-1$, the channel impulse response.
+Our channel function applies, in this order, multipath, a timing offset of $n_0$ samples, a CFO
+$\Delta f$ and complex white Gaussian noise:
+\begin{equation}
+  r[n] = e^{j2\pi \Delta f n / f_s} \sum_{l=0}^{L_h-1} h[l]\, s[n - n_0 - l] + w[n],
+  \label{eq:model}
+\end{equation}
+where $w[n]$ has variance $\sigma^2$, split equally between the real and imaginary parts. A positive
+$\Delta f$ is a positive frequency offset, and the phase is zero at the first sample of the buffer.
+
+\subsection*{Definition of SNR}
+
+The SNR in all our experiments is the average power of the packet samples after the multipath
+filter, divided by $\sigma^2$, so it refers to the full 20~MHz. The zeros added before and after the
+packet are not counted. Only 52 of the 64 subcarriers carry energy, so the SNR on one used
+subcarrier is higher than this. With the $1/64$ scaling of the inverse FFT and unit-energy symbols,
+the average sample power is $52/64^2$, while the noise in one FFT output has variance $64\sigma^2$.
+For a flat channel this gives
+\begin{equation}
+  \mathrm{SNR}_{\mathrm{sc}} = \frac{1}{64\sigma^2}
+  = \mathrm{SNR}\cdot\frac{64}{52},
+  \qquad 10\log_{10}\frac{64}{52} \approx 0.90~\mathrm{dB}.
+\end{equation}
+This offset has to be remembered when our curves are compared with curves plotted against SNR per
+subcarrier.
+
+\section{OFDM parameters}
+
+The basic parameters are in Table~\ref{tab:numerology}.
+
+\begin{table}[htbp]
+  \centering
+  \small
+  \begin{tabular}{ll}
+    \toprule
+    Parameter & Value \\
+    \midrule
+    Sampling rate $f_s$ & 20 MHz \\
+    FFT size & 64 (subcarrier spacing 312.5 kHz) \\
+    Cyclic prefix & 16 samples (0.8 $\mu$s) \\
+    OFDM symbol & 80 samples (4 $\mu$s) \\
+    Data subcarriers & 48 \\
+    Pilot subcarriers & 4, at $k = -21, -7, 7, 21$ \\
+    Unused & DC and $|k| > 26$ \\
+    \bottomrule
+  \end{tabular}
+  \caption{OFDM parameters used, following~\cite{ieee80211a}.}
+  \label{tab:numerology}
+\end{table}
+
+Subcarrier $k$ is placed in FFT bin $k \bmod 64$. A time-domain symbol is the 64-point inverse FFT
+of the bins, with its last 16 samples copied to the front as the cyclic prefix. We do not apply the
+time window that the standard allows at symbol boundaries.
+
+Table~\ref{tab:rates} lists the data rates.
+
+\begin{table}[htbp]
+  \centering
+  \small
+  \begin{tabular}{rllrrr}
+    \toprule
+    Mbit/s & Modulation & Code rate & $N_{\mathrm{BPSC}}$ & $N_{\mathrm{CBPS}}$ & $N_{\mathrm{DBPS}}$ \\
+    \midrule
+     6 & BPSK   & 1/2 & 1 &  48 &  24 \\
+     9 & BPSK   & 3/4 & 1 &  48 &  36 \\
+    12 & QPSK   & 1/2 & 2 &  96 &  48 \\
+    18 & QPSK   & 3/4 & 2 &  96 &  72 \\
+    24 & 16-QAM & 1/2 & 4 & 192 &  96 \\
+    36 & 16-QAM & 3/4 & 4 & 192 & 144 \\
+    48 & 64-QAM & 2/3 & 6 & 288 & 192 \\
+    54 & 64-QAM & 3/4 & 6 & 288 & 216 \\
+    \bottomrule
+  \end{tabular}
+  \caption{The eight data rates (bits per subcarrier, coded bits and data bits per symbol).}
+  \label{tab:rates}
+\end{table}
+
+QPSK at rate 1/2 (12~Mbit/s) is our reference mode for the detailed experiments.
+
+\section{Packet format}
+
+Table~\ref{tab:packet} shows the order of the fields.
+
+\begin{table}[htbp]
+  \centering
+  \small
+  \begin{tabular}{|c|c|c|c|c|c|c|}
+    \hline
+    STF & GI2 & LTF1 & LTF2 & SIGNAL & DATA 1 & \dots\ DATA $N_{\mathrm{SYM}}$ \\
+    \hline
+    160 & 32 & 64 & 64 & 80 & 80 & 80 each \\
+    \hline
+    0 & 160 & 192 & 256 & 320 & 400 & \\
+    \hline
+  \end{tabular}
+  \caption{Packet layout: field, length in samples and start sample counted from the packet start.}
+  \label{tab:packet}
+\end{table}
+
+\paragraph{Short training field.} Only every fourth subcarrier is used (12 subcarriers), so the
+time signal repeats every 16 samples. The STF is ten of these periods. The subcarrier values and the
+scale factor $\sqrt{13/6}$ are those of clause 17.3.3 of the standard~\cite{ieee80211a}; the scale
+gives the STF the same mean power as a symbol with 52 used subcarriers.
+
+\paragraph{Long training field.} A known $\pm1$ sequence $L_k$ on the 52 active subcarriers
+(clause 17.3.3). The field is a 32-sample guard interval (the end of the long symbol) followed by
+two identical 64-sample symbols.
+
+\paragraph{SIGNAL.} One BPSK symbol at rate 1/2, not scrambled, carrying 24 bits: four RATE bits,
+one reserved bit, twelve LENGTH bits (least significant first), one even parity bit over the first
+17 bits and six zero tail bits.
+
+\paragraph{DATA.} The bit string is 16 zero SERVICE bits, the PSDU of $\ell$ octets (each octet
+least significant bit first), six tail bits and enough pad bits to fill the last symbol:
+\begin{equation}
+  N_{\mathrm{SYM}} = \left\lceil \frac{16 + 8\ell + 6}{N_{\mathrm{DBPS}}} \right\rceil .
+\end{equation}
+
+\section{Bit processing in the transmitter}
+
+\paragraph{Scrambler.} The DATA bits are added modulo 2 to the output of a 7-bit shift register
+with polynomial $x^7 + x^4 + 1$, started from a non-zero seed. After scrambling, the six tail
+positions are forced back to zero so that the convolutional encoder ends in state zero. The pad
+bits come after the tail and stay scrambled, so the encoder does \emph{not} end in state zero at the
+end of the last symbol. This matters for the decoder (Section~\ref{sec:decode}).
+
+\paragraph{Coding and puncturing.} A rate-1/2 convolutional code with constraint length 7 and
+generators $133_8$ and $171_8$ produces the stream $A_0 B_0 A_1 B_1 \dots$. Rate 2/3 keeps the
+pattern $1110$ of every four bits (drops $B_1$). Rate 3/4 keeps $111001$ of every six bits (drops
+$B_1$ and $A_2$).
+
+\paragraph{Interleaver.} Each OFDM symbol is interleaved on its own. With
+$N = N_{\mathrm{CBPS}}$, $s = \max(N_{\mathrm{BPSC}}/2, 1)$ and $k = 0,\dots,N-1$,
+\begin{align}
+  i &= \frac{N}{16}\,(k \bmod 16) + \left\lfloor \frac{k}{16} \right\rfloor, \\
+  j &= s \left\lfloor \frac{i}{s} \right\rfloor
+       + \left( i + N - \left\lfloor \frac{16\, i}{N} \right\rfloor \right) \bmod s,
+\end{align}
+and input bit $k$ is sent at position $j$.
+
+\paragraph{Mapping.} Gray-coded BPSK, QPSK, 16-QAM and 64-QAM as in the standard, scaled by
+$K_{\mathrm{MOD}} = 1$, $1/\sqrt{2}$, $1/\sqrt{10}$ and $1/\sqrt{42}$ so that the average symbol
+energy is one.
+
+\paragraph{Pilots.} The pilot values $\{1, 1, 1, -1\}$ are multiplied by a polarity $p_m$ from a
+127-long sequence, which is the scrambler output for the all-ones state mapped as $0 \to 1$,
+$1 \to -1$. SIGNAL uses $p_0$ and data symbol $m = 1, 2, \dots$ uses $p_{m \bmod 127}$.
+
+\section{Channel profiles}
+
+We use fixed profiles instead of random fading so that every test can be repeated and the delay
+spread is known. All are normalised to unit energy.
+
+\begin{table}[htbp]
+  \centering
+  \small
+  \begin{tabular}{llll}
+    \toprule
+    Profile & Tap delays (samples) & Magnitudes before normalising & Longest delay \\
+    \midrule
+    flat        & 0            & 1                   & 0 ns \\
+    short       & 0, 1, 3, 4   & 1, 0.25, 0.15, 0.45 & 200 ns \\
+    medium      & 0, 4, 8      & 1, 0.35, 0.55       & 400 ns \\
+    long        & 0, 4, 15     & 1, 0.35, 0.25       & 750 ns \\
+    beyond\_cp  & 0, 4, 15, 24 & 1, 0.35, 0.25, 0.5  & 1200 ns \\
+    \bottomrule
+  \end{tabular}
+  \caption{Fixed multipath profiles. The taps also have fixed phases. Only the last profile is
+           longer than the cyclic prefix, and we use it to show the failure.}
+  \label{tab:channels}
+\end{table}

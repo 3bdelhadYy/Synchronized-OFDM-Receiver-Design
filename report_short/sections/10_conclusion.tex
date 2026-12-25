@@ -1,0 +1,24 @@
+\section{Limitations and Conclusion}
+\label{sec:end}
+
+The main limitations are:
+\begin{itemize}
+  \item No sampling clock offset is modelled; with 20 ppm clocks the drift can reach one sample after
+        about 25000 samples.
+  \item The channel is assumed fixed over a packet, and one packet per buffer is handled.
+  \item A CFO beyond $\pm625$ kHz is not recognised, and detection fails below about 0 dB.
+  \item LTF timing follows the strongest path: if it is 4 samples late, 24\,\% of 54 Mbit/s packets are
+        still wrong at 35 dB. Delay spread beyond the prefix cannot be equalized, and one CP symbol finds the exact boundary in only 17 to 64\,\% of multipath packets.
+  \item SIGNAL has one parity bit and the payload no frame check, so the receiver cannot know whether
+        the delivered bits are right.
+  \item Channel estimation and pilot tracking cost several dB against ideal decoding.
+  \item Without the AGC the fixed-point receiver needs its nominal level, and a payload that cancels
+        the scrambler gives errors from 24 Mbit/s.
+  \item Below about 10 dB SNR the AGC can keep the gain set on the noise, so a packet can clip.
+\end{itemize}
+
+In conclusion, the complete receiver works for all eight rates and behaves as expected in the seven
+required conditions. It needs 3.5 to 19.9 dB for 10\,\% PER on a flat channel, the 8-bit fixed-point
+synchronizer loses at most 0.09 dB, and the AGC covers $-70$ to $+10$ dBFS. The distance to ideal
+decoding comes mainly from the channel estimate and pilot tracking, so next we would smooth the pilot
+phase over several symbols and improve the estimate.

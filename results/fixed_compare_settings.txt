@@ -1,0 +1,51 @@
+fixed_compare
+MATLAB 2025b
+git a71e13c
+{
+  "channel": [
+    "flat",
+    "flat",
+    "medium"
+  ],
+  "snr": [
+    10,
+    20,
+    20
+  ],
+  "nPackets": 300,
+  "octets": 100,
+  "cfoMaxHz": 200000,
+  "seed": 2300,
+  "cfg": {
+    "stfL": 64,
+    "stfThreshold": 0.2,
+    "stfMinRun": 16,
+    "ltfMethod": "pair",
+    "ltfThreshold": 0.2,
+    "ltfPathRatio": 0.3,
+    "cpSearch": 4,
+    "backoff": 1,
+    "equalizer": "mmse",
+    "pilotTracking": true,
+    "cpMode": "first"
+  },
+  "fx": {
+    "inputBits": 8,
+    "inputGain": 2.2293502343261675,
+    "ncoPhaseBits": 24,
+    "ncoTableBits": 12,
+    "ncoAmpBits": 8,
+    "ncoGuardBits": 2,
+    "cordicIter": 8,
+    "cordicBits": 20,
+    "angleBits": 24,
+    "cfoSumLog2": 9,
+    "detBits": 18,
+    "thrBits": 10,
+    "detMinPower": 1,
+    "refBits": 8,
+    "energyBits": 18,
+    "rhoBits": 16,
+    "ratioBits": 8
+  }
+}

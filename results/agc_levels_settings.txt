@@ -1,0 +1,63 @@
+agc_levels
+MATLAB 2025b
+git a71e13c
+{
+  "levelDb": [
+    -70,
+    -60,
+    -50,
+    -40,
+    -30,
+    -20,
+    -10,
+    0,
+    10
+  ],
+  "mbps": [
+    12,
+    36,
+    12
+  ],
+  "channel": [
+    "flat",
+    "flat",
+    "medium"
+  ],
+  "snrDb": 20,
+  "bits": 10,
+  "nPackets": 200,
+  "octets": 100,
+  "cfoMaxHz": 200000,
+  "seed": 3100,
+  "cfg": {
+    "stfL": 64,
+    "stfThreshold": 0.2,
+    "stfMinRun": 16,
+    "ltfMethod": "pair",
+    "ltfThreshold": 0.2,
+    "ltfPathRatio": 0.3,
+    "cpSearch": 4,
+    "backoff": 1,
+    "equalizer": "mmse",
+    "pilotTracking": true,
+    "cpMode": "first"
+  },
+  "agc": {
+    "targetDb": -12,
+    "fullScale": 1,
+    "saturate": 1,
+    "blockLen": 16,
+    "powerMin": 1E-12,
+    "loopGain": 1,
+    "minGainDb": -20,
+    "maxGainDb": 50,
+    "initialGainDb": 0,
+    "clipFraction": 0.25,
+    "clipStepDb": 24,
+    "acquireBlocks": 3,
+    "attackDb": 6,
+    "refRiseDb": 1,
+    "releaseDb": 6,
+    "releaseBlocks": 4
+  }
+}

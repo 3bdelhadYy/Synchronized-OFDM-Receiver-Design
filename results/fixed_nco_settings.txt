@@ -1,0 +1,86 @@
+fixed_nco
+MATLAB 2025b
+git a71e13c
+{
+  "field": [
+    "cordicIter",
+    "ncoPhaseBits",
+    "ncoAmpBits",
+    "ncoTableBits"
+  ],
+  "values": [
+    [
+      6,
+      8,
+      10,
+      12,
+      14,
+      16,
+      20
+    ],
+    [
+      10,
+      12,
+      14,
+      16,
+      18,
+      20,
+      24
+    ],
+    [
+      4,
+      6,
+      8,
+      10,
+      12,
+      14
+    ],
+    [
+      6,
+      8,
+      10,
+      12,
+      14
+    ]
+  ],
+  "snr": [
+    null,
+    20
+  ],
+  "nPackets": 200,
+  "octets": 100,
+  "cfoMaxHz": 500000,
+  "seed": 2200,
+  "cfg": {
+    "stfL": 64,
+    "stfThreshold": 0.2,
+    "stfMinRun": 16,
+    "ltfMethod": "pair",
+    "ltfThreshold": 0.2,
+    "ltfPathRatio": 0.3,
+    "cpSearch": 4,
+    "backoff": 1,
+    "equalizer": "mmse",
+    "pilotTracking": true,
+    "cpMode": "first"
+  },
+  "fx": {
+    "inputBits": 12,
+    "inputGain": 2.2293502343261675,
+    "ncoPhaseBits": 24,
+    "ncoTableBits": 12,
+    "ncoAmpBits": 12,
+    "ncoGuardBits": 2,
+    "cordicIter": 16,
+    "cordicBits": 20,
+    "angleBits": 24,
+    "cfoSumLog2": 9,
+    "detBits": 18,
+    "thrBits": 10,
+    "detMinPower": 1,
+    "refBits": 8,
+    "energyBits": 18,
+    "rhoBits": 16,
+    "ratioBits": 8
+  }
+}

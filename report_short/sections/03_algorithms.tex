@@ -1,0 +1,93 @@
+\section{Algorithms}
+\label{sec:alg}
+
+\textbf{Packet detection.} We correlate the signal with itself one STF period ($N=16$) later over $L$
+samples~\cite{brief,schmidl1997}:
+\begin{align*}
+  P(d) &= \sum_{n=0}^{L-1} r[d+n+N]\, r^*[d+n], &
+  M(d) &= \frac{|P(d)|^2}{E_1(d)\,E_2(d)}, \\
+  E_1(d) &= \sum_{n=0}^{L-1} |r[d+n]|^2, &
+  E_2(d) &= \sum_{n=0}^{L-1} |r[d+n+N]|^2 .
+\end{align*}
+$0\le M\le1$. If $E_1$ or $E_2$ is zero, or below $10^{-10}$ of its largest value in
+the buffer, we set $M=0$. A packet is declared at the first run of at least 16 values with $M\ge0.2$,
+so a single spike or a short periodic burst does not count. At SNR $\rho$ the plateau is near
+$(\rho/(1+\rho))^2$, which reaches 0.2 at about $-0.9$~dB.
+
+\textbf{Coarse CFO.} We sum $P(d)$ over the middle half $\mathcal{D}$ of the plateau and take
+\begin{equation*}
+  \widehat{\Delta f}_c = \frac{f_s}{2\pi N} \arg \sum_{d\in\mathcal{D}} P(d), \qquad
+  r_c[n] = r[n]\, e^{-j2\pi \widehat{\Delta f}_c n/f_s} .
+\end{equation*}
+The angle is known within $\pm\pi$, so the range is $\pm f_s/(2N)=\pm625$~kHz; outside it the estimate
+wraps by 1.25~MHz.
+
+\textbf{LTF timing.} We cross-correlate with the known long symbol and use that it is sent twice:
+\begin{equation*}
+  \rho(d) = \frac{\left|\sum_{n=0}^{63} r_c[d+n]\,\ell^*[n]\right|^2}
+  {\sum_{n=0}^{63}|\ell[n]|^2 \; \sum_{n=0}^{63}|r_c[d+n]|^2}, \qquad
+  \hat d = \arg\max_d\, \Lambda(d), \quad \Lambda(d)=\rho(d)+\rho(d+64).
+\end{equation*}
+The LTF is accepted if $\Lambda(\hat d)/2\ge0.2$. A single peak cannot tell LTF1 from LTF2, but the clean pair sum is 2 at LTF1, about 1.0 one symbol
+later and 1.3 one symbol earlier. The search covers $[d_s+64,\ d_e+192]$, where $d_s$, $d_e$ are the
+plateau ends. We also built a \emph{single peak} method and a \emph{first path} method, which takes the
+earliest $d$ up to 15 samples before the maximum with $\Lambda$ at least 0.3 of it.
+
+\textbf{Fine CFO.} From the two identical long symbols~\cite{moose1994},
+\begin{equation*}
+  \widehat{\Delta f}_f = \frac{f_s}{2\pi\cdot 64}\arg
+  \sum_{n=0}^{63} r_c[\hat d+n+64]\, r_c^*[\hat d+n],
+\end{equation*}
+with range $\pm f_s/128=\pm156.25$~kHz, and the total is $\widehat{\Delta f}_c+\widehat{\Delta f}_f$.
+Above 625~kHz the coarse error of 1.25~MHz is four periods of the fine estimator, which therefore cannot
+see it.
+
+\textbf{CP timing and the valid window.} The prefix repeats 64 samples later. For an offset $o$ from
+the start given by the LTF, we correlate the 16 prefix samples with their copies over $K$
+symbols~\cite{brief,vandebeek1997}, normalise by the two energies and take the $o$ in $[-4,4]$ with the
+largest metric. We use $K=1$ (the other mode is $K=8$). It only refines the LTF result. Let the FFT window start $b$ samples before the end of the prefix.
+No previous symbol enters if it starts at least $L_h-1$ samples into the prefix, and no next symbol if
+$b\ge0$:
+\begin{equation}
+  0 \le b \le N_{\mathrm{CP}} - (L_h - 1).
+  \label{eq:backoff}
+\end{equation}
+Then $Y(k)=H(k)X(k)e^{-j2\pi kb/64}+W(k)$. The largest valid $b$ is 16 (flat), 12 (short), 8 (medium)
+and 1 (long); none works for beyond\_cp. A timing $e$ samples late changes the back-off to $b-e$, so
+there is no interference while
+\begin{equation}
+  b - N_{\mathrm{CP}} + L_h - 1 \le e \le b .
+  \label{eq:timing}
+\end{equation}
+We use $b=1$, and the CP offset applied is $\min(\hat o,b)$, since on multipath the metric peaks late. After a move of $\hat o$ samples we
+multiply $Y(k)$ by $e^{-j2\pi k\hat o/64}$ to match the channel estimate.
+
+\textbf{Channel estimate and equalizer.} From the FFTs $Y_1$, $Y_2$ of the long symbols,
+\begin{equation*}
+  \hat H(k) = \frac{Y_1(k)+Y_2(k)}{2L_k}, \qquad
+  \hat\sigma_F^2 = \frac{1}{52}\sum_{k\in\mathcal{A}} \frac{|Y_1(k)-Y_2(k)|^2}{2},
+\end{equation*}
+over the active subcarriers $\mathcal{A}$, where $\sigma_F^2=64\sigma^2$ is the noise in one FFT
+output. The error variance of $\hat H$ is $32\sigma^2$. The output is written as $X=gS+e$ with error
+variance $v$:
+\begin{align*}
+  \text{ZF:}\quad & X = Y/\hat H, & g &= 1, & v &= \sigma_F^2/|\hat H|^2, \\
+  \text{MMSE:}\quad & X = \frac{\hat H^* Y}{|\hat H|^2+\sigma_F^2}, &
+  g &= \frac{|\hat H|^2}{|\hat H|^2+\sigma_F^2}, & v &= g(1-g).
+\end{align*}
+The demapper uses $z=X/g$ with variance $v/g^2$, which is $Y/\hat H$ and $\sigma_F^2/|\hat H|^2$ for
+both, so they give the same decisions.
+
+\textbf{Pilot tracking, demapping and decoding.} The common phase of data symbol $m$,
+\begin{equation*}
+  \hat\phi_m = \arg\sum_{k\in\mathcal{P}} \frac{g(k)}{v(k)}\, X_m(k)\,\big(p_m P_k\big)^* ,
+\end{equation*}
+from pilot values $P_k$ and polarity $p_m$, is removed from $X_m$. The soft value of bit $i$ is the
+max-log ratio $(\min_{s\in\mathcal{S}^1_i}|z-s|^2-\min_{s\in\mathcal{S}^0_i}|z-s|^2)\,g^2/v$, where
+$\mathcal{S}^b_i$ are the points with bit $i$ equal to $b$, so faded subcarriers count less. After
+deinterleaving and depuncturing, the Viterbi algorithm~\cite{viterbi1967} decodes with traceback up to
+96. SIGNAL needs a valid rate, even parity and non-zero length. DATA is decoded up to the tail, where
+the trellis ends in state zero, and the first seven decoded bits give the scrambler seed.
+
+A packet is \emph{lost} if the state is not ok or the rate or length is wrong. The bit error rate (BER)
+counts received packets only; the packet error rate (PER) also counts lost ones.

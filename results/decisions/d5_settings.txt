@@ -1,0 +1,73 @@
+d5
+MATLAB 2025b
+git 2eb6d9c (uncommitted: agc/)
+{
+  "modes": [
+    "off",
+    "first",
+    "multi"
+  ],
+  "symbols": [
+    0,
+    1,
+    8
+  ],
+  "channel": [
+    "flat",
+    "flat",
+    "flat",
+    "short",
+    "short",
+    "medium",
+    "medium",
+    "long",
+    "long"
+  ],
+  "snr": [
+    3,
+    6,
+    10,
+    15,
+    25,
+    15,
+    25,
+    15,
+    25
+  ],
+  "nPackets": 1000,
+  "shiftChannel": [
+    "flat",
+    "medium"
+  ],
+  "shiftSnr": [
+    10,
+    15
+  ],
+  "shift": [
+    -3,
+    -2,
+    -1,
+    0,
+    1,
+    2,
+    3
+  ],
+  "nShift": 500,
+  "mbps": 12,
+  "octets": 100,
+  "cfoMaxHz": 200000,
+  "seed": 1500,
+  "cfg": {
+    "stfL": 64,
+    "stfThreshold": 0.3,
+    "stfMinRun": 32,
+    "ltfMethod": "firstpath",
+    "ltfThreshold": 0.2,
+    "ltfPathRatio": 0.3,
+    "cpSearch": 4,
+    "backoff": 1,
+    "equalizer": "mmse",
+    "pilotTracking": true,
+    "cpMode": "multi"
+  }
+}

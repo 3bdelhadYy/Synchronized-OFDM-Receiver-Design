@@ -1,0 +1,286 @@
+\chapter{Unit Test Results}
+\label{ch:unit}
+
+The test conditions and the source of each expected value are in Chapter~\ref{ch:testmethod}. All unit
+tests pass in full mode (Table~\ref{tab:unitsummary}). The tables and figures after it come from longer
+runs of the single modules (\path{experiments/exp_sync.m} and \path{experiments/exp_figs.m}).
+
+\begin{table}[htbp]
+  \centering
+  \small
+  \setlength{\tabcolsep}{4pt}
+  \begin{tabular}{lrr}
+    \toprule
+    Test file & Tests & Passed \\
+    \midrule
+    \path{test_agc} & 13 & 13 \\
+    \path{test_annexg} & 5 & 5 \\
+    \path{test_channel} & 9 & 9 \\
+    \path{test_channel_estimation} & 2 & 2 \\
+    \path{test_coarse_cfo} & 4 & 4 \\
+    \path{test_config} & 4 & 4 \\
+    \path{test_cp_timing} & 6 & 6 \\
+    \path{test_decoding} & 9 & 9 \\
+    \path{test_demapper} & 4 & 4 \\
+    \path{test_equalizer} & 5 & 5 \\
+    \path{test_fine_cfo} & 4 & 4 \\
+    \path{test_fixed_arithmetic} & 25 & 25 \\
+    \path{test_ltf_timing} & 6 & 6 \\
+    \path{test_ofdm_demod} & 3 & 3 \\
+    \path{test_preamble} & 3 & 3 \\
+    \path{test_stf_detection} & 7 & 7 \\
+    \path{test_tx_chain} & 10 & 10 \\
+    \midrule
+    Total & 119 & 119 \\
+    \bottomrule
+  \end{tabular}
+  \caption{Unit tests. Full mode (\path{results/tests/unit_full.txt}).}
+  \label{tab:unitsummary}
+\end{table}
+
+\section{Task 1: packet detection}
+
+Table~\ref{tab:stfmiss} and Figure~\ref{fig:syncdet} show the missed detections.
+
+\begin{table}[htbp]
+  \centering
+  \small
+  \setlength{\tabcolsep}{4pt}
+  \begin{tabular}{rrrr}
+    \toprule
+    SNR (dB) & Packets & Missed (\%) & 95\,\% upper bound (\%) \\
+    \midrule
+    -4 & 1000 & 95.9 & 96.9 \\
+    -2 & 1000 & 64.2 & 66.7 \\
+    0 & 1000 & 6.4 & 7.8 \\
+    1 & 1000 & 0.2 & 0.6 \\
+    2 & 1000 & 0.0 & 0.3 \\
+    10 & 1000 & 0.0 & 0.3 \\
+    30 & 1000 & 0.0 & 0.3 \\
+    \bottomrule
+  \end{tabular}
+  \caption{Missed detections in AWGN; no false detection at any SNR (\path{results/stf_detection.csv}).}
+  \label{tab:stfmiss}
+\end{table}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.7\linewidth]{figures/sync_detection.pdf}
+  \caption{Detection probability against SNR.}
+  \label{fig:syncdet}
+\end{figure}
+
+No false alarm occurred in 20000 noise-only records of 2000 samples, so the false-alarm
+probability per record is below $1.5\cdot10^{-4}$ with 95\,\% confidence
+(\path{results/stf_false_alarm.csv}). In the unit test a 32-sample periodic burst crossed the threshold
+in all 50 trials but was never declared a packet, while the 160-sample STF was found in all 50.
+Figure~\ref{fig:stfmetric} shows the metric.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.75\linewidth]{figures/stf_metric.pdf}
+  \caption{STF detection metric with and without noise.}
+  \label{fig:stfmetric}
+\end{figure}
+
+\paragraph{Limitation.} Detection fails below about 0~dB: 6.4\,\% of packets are missed at 0~dB and
+64\,\% at $-2$~dB. This matches the prediction of Section~\ref{sec:stf}, where the plateau reaches the
+threshold at about $-0.9$~dB.
+
+\section{Task 2: coarse CFO}
+
+In the unit test the noiseless estimates are exact at 0, $\pm200$ and $\pm600$~kHz, and 700~kHz gives
+$-550$~kHz. Table~\ref{tab:coarse} gives the estimates under noise.
+
+\begin{table}[htbp]
+  \centering
+  \small
+  \setlength{\tabcolsep}{4pt}
+  \begin{tabular}{rrrrrr}
+    \toprule
+    True CFO (kHz) & Mean, 5 dB & Mean, 20 dB & RMS, 5 dB & RMS, 10 dB & RMS, 20 dB \\
+    \midrule
+    0 & 0.1 & 0.0 & 5.24 & 2.04 & 0.49 \\
+    100 & 100.0 & 100.0 & 5.17 & 1.99 & 0.48 \\
+    -300 & -300.1 & -300.0 & 5.21 & 2.02 & 0.48 \\
+    600 & 599.8 & 600.0 & 5.21 & 1.97 & 0.47 \\
+    620 & 394.7 & 620.0 & 526.98 & 124.42 & 0.52 \\
+    700 & -550.0 & -550.0 & 1250.05 & 1250.00 & 1250.00 \\
+    \bottomrule
+  \end{tabular}
+  \caption{Coarse CFO estimate and RMS error in kHz, 500 trials each (\path{results/coarse_cfo.csv}).}
+  \label{tab:coarse}
+\end{table}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.75\linewidth]{figures/cfo_estimate_vs_true.pdf}
+  \caption{Coarse estimate against true CFO, showing the wrap at $\pm625$~kHz.}
+  \label{fig:cforange}
+\end{figure}
+
+\paragraph{Limitation.} Close to the edge of the range noise can push the angle past $\pm\pi$. At
+620~kHz this happened in 18\,\% of trials at 5~dB and 1\,\% at 10~dB, and in none at 20~dB. Offsets
+beyond the range always wrap (Figure~\ref{fig:cforange}).
+
+\section{Task 3: LTF timing}
+
+Table~\ref{tab:ltf} and Figure~\ref{fig:ltfcorr} show the results with the \texttt{pair} method.
+
+\begin{table}[htbp]
+  \centering
+  \small
+  \setlength{\tabcolsep}{4pt}
+  \begin{tabular}{lrrrrr}
+    \toprule
+    Channel & 0 dB & 5 dB & 10 dB & 20 dB & Detected at 0 dB \\
+    \midrule
+    flat & 99.7 & 100.0 & 100.0 & 100.0 & 945 \\
+    short & 99.8 & 100.0 & 100.0 & 100.0 & 902 \\
+    medium & 99.8 & 100.0 & 100.0 & 100.0 & 929 \\
+    long & 99.7 & 100.0 & 100.0 & 100.0 & 941 \\
+    \bottomrule
+  \end{tabular}
+  \caption{LTF timing: exact estimates (\%) out of the detected packets among 1000 (\path{results/ltf_timing.csv}).}
+  \label{tab:ltf}
+\end{table}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.75\linewidth]{figures/ltf_correlation.pdf}
+  \caption{$\rho(d)$ and $\Lambda(d)$ around LTF1.}
+  \label{fig:ltfcorr}
+\end{figure}
+
+From 5~dB up every estimate is exact on all four channels (failure probability below 0.3\,\%). At
+0~dB two or three packets per channel are placed 64 samples early, on the guard interval, where the pair
+sum is also high.
+
+\section{Task 4: fine CFO}
+
+Table~\ref{tab:fine} and Figure~\ref{fig:synccfo} compare the error before and after the fine stage.
+
+\begin{table}[htbp]
+  \centering
+  \small
+  \setlength{\tabcolsep}{4pt}
+  \begin{tabular}{rrrrrr}
+    \toprule
+    SNR (dB) & Trials & Coarse only (Hz) & Coarse + fine (Hz) & Theory (Hz) & Residual (kHz) \\
+    \midrule
+    -2 & 358 & 24036 & 11323 & 7827 & 87.7 \\
+    0 & 936 & 17694 & 7706 & 6217 & 67.4 \\
+    2 & 1000 & 10667 & 5751 & 4938 & 35.2 \\
+    4 & 1000 & 6614 & 4378 & 3923 & 24.1 \\
+    6 & 1000 & 4314 & 3382 & 3116 & 16.0 \\
+    10 & 1000 & 2048 & 2071 & 1966 & 6.8 \\
+    20 & 1000 & 492 & 643 & 622 & 1.7 \\
+    30 & 1000 & 150 & 203 & 197 & 0.5 \\
+    \bottomrule
+  \end{tabular}
+  \caption{RMS CFO error before and after the fine stage, the theory for the fine stage, and the largest residual left by the coarse stage (\path{results/fine_cfo.csv}).}
+  \label{tab:fine}
+\end{table}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.75\linewidth]{figures/sync_cfo_rmse.pdf}
+  \caption{RMS CFO error against SNR, measured and theory.}
+  \label{fig:synccfo}
+\end{figure}
+
+The residual after the coarse stage is always far inside the $\pm156.25$~kHz range of the fine
+estimator. The fine stage follows its theory closely from a few dB up. It helps clearly at low SNR; from
+about 10~dB the coarse estimate alone is as good or better, as discussed with decision D3.
+
+\section{Task 5: CP timing}
+
+Figure~\ref{fig:cpmetric} shows the metric and Table~\ref{tab:cp} the effect of noise and delay spread.
+The last column lists the back-off values without inter-symbol interference.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.75\linewidth]{figures/cp_metric.pdf}
+  \caption{CP metric around the true symbol start, 8 symbols, 20~dB. Dotted lines mark the search range.}
+  \label{fig:cpmetric}
+\end{figure}
+
+\begin{table}[htbp]
+  \centering
+  \small
+  \setlength{\tabcolsep}{4pt}
+  \begin{tabular}{lrrrrrc}
+    \toprule
+    Channel & SNR (dB) & 1 sym. (\%) & RMS & 8 sym. (\%) & RMS & Valid $b$ \\
+    \midrule
+    flat & 0 & 32.8 & 1.85 & 84.4 & 0.52 & 0--16 \\
+    flat & 5 & 70.2 & 0.89 & 99.5 & 0.07 & 0--16 \\
+    flat & 10 & 95.7 & 0.25 & 100.0 & 0.00 & 0--16 \\
+    flat & 20 & 99.4 & 0.08 & 100.0 & 0.00 & 0--16 \\
+    short & 0 & 18.2 & 2.34 & 70.4 & 0.92 & 0--12 \\
+    short & 5 & 34.6 & 1.76 & 93.4 & 0.30 & 0--12 \\
+    short & 10 & 55.8 & 1.32 & 98.0 & 0.14 & 0--12 \\
+    short & 20 & 63.5 & 1.20 & 99.0 & 0.10 & 0--12 \\
+    medium & 0 & 24.1 & 2.36 & 59.4 & 1.35 & 0--8 \\
+    medium & 5 & 29.4 & 2.03 & 79.4 & 0.86 & 0--8 \\
+    medium & 10 & 23.1 & 2.02 & 88.9 & 0.58 & 0--8 \\
+    medium & 20 & 16.6 & 2.01 & 94.6 & 0.35 & 0--8 \\
+    long & 0 & 19.4 & 2.27 & 76.1 & 0.75 & 0--1 \\
+    long & 5 & 27.9 & 1.59 & 96.4 & 0.20 & 0--1 \\
+    long & 10 & 40.7 & 1.16 & 99.5 & 0.09 & 0--1 \\
+    long & 20 & 60.4 & 0.95 & 100.0 & 0.00 & 0--1 \\
+    \bottomrule
+  \end{tabular}
+  \caption{CP timing from the true SIGNAL start with one and eight symbols: share of exact estimates and RMS offset in samples, 1000 trials (\path{results/cp_timing.csv}).}
+  \label{tab:cp}
+\end{table}
+
+\paragraph{Limitation.} With one symbol, which is the setting we use, the exact boundary is found in
+only 17 to 64\,\% of packets on the multipath channels, even without much noise: the delayed copies
+widen the peak. Eight symbols do much better. In the decision runs this made no difference to the packet
+error rate (decision D5), because a small early error stays inside the cyclic prefix and late moves are
+limited.
+
+\section{Task 6: channel estimation and equalization}
+
+The measured error of the channel estimate follows the predicted $32\sigma^2$
+(Table~\ref{tab:mse}, Figure~\ref{fig:chest}). Figure~\ref{fig:const} shows the symbols of a 24~Mbit/s
+packet on \texttt{medium} at 22~dB before and after equalization.
+
+\begin{table}[htbp]
+  \centering
+  \small
+  \setlength{\tabcolsep}{4pt}
+  \begin{tabular}{rll}
+    \toprule
+    SNR (dB) & Measured MSE & $32\sigma^2$ \\
+    \midrule
+    0 & 0.39048 & 0.38944 \\
+    10 & 0.03905 & 0.03894 \\
+    20 & 0.00390 & 0.00389 \\
+    30 & 0.00039 & 0.00039 \\
+    \bottomrule
+  \end{tabular}
+  \caption{Mean squared error of $\hat H$ on \texttt{medium}, 2000 packets (\path{results/channel_mse.csv}).}
+  \label{tab:mse}
+\end{table}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.75\linewidth]{figures/channel_estimate.pdf}
+  \caption{True and estimated $|H(k)|$, and the estimation error against SNR.}
+  \label{fig:chest}
+\end{figure}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.9\linewidth]{figures/constellation.pdf}
+  \caption{Constellation before and after equalization and tracking, with the sent points.}
+  \label{fig:const}
+\end{figure}
+
+\section{Task 7: data recovery}
+
+The decoding tests pass for all eight rates: clean packets with mostly padding in the last symbol are
+recovered bit for bit, and on noisy data the module makes no more packet errors than the full-traceback
+reference within the limits of Chapter~\ref{ch:testmethod}.

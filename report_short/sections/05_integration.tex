@@ -1,0 +1,97 @@
+\section{Integrated Receiver}
+\label{sec:system}
+
+The system tests run transmitter, channel and complete receiver, so they check that the stages work together. Unless stated, the
+channel is flat, the payload 100 octets and all eight rates are run. The expected behaviour in
+Table~\ref{tab:sys} was fixed before running. All 37 system tests pass in full mode.
+
+\begin{table}[htbp]
+  \centering
+  \footnotesize
+  \setlength{\tabcolsep}{4pt}
+  \begin{tabular}{L{5.0cm}L{3.8cm}L{6.1cm}}
+    \toprule
+    Condition & Expected & Result (CFO error is the largest) \\
+    \midrule
+    1 Ideal, no impairments & no bit errors, exact timing, CFO error $<1$ Hz &
+      8/8 ok, 0 bit errors, timing exact, CFO $<0.001$ Hz \\
+    \addlinespace
+    2 AWGN 25 dB, 200 packets per rate & $\ge95\,\%$ error-free per rate &
+      1600/1600 error-free; CFO 1432 Hz, EVM $-21.3$ dB \\
+    \addlinespace
+    3 Timing offset 0, 1, 37, 500 samples & as 1 & 32/32 ok, 0 errors, timing exact \\
+    \addlinespace
+    4 CFO 0, $\pm50$, $\pm200$, $\pm500$ kHz & as 1 & 56/56 ok, 0 errors, CFO $<0.001$ Hz \\
+    \addlinespace
+    5 Timing and CFO: (1, 50 kHz), (37, $-200$), (500, 500), (1, $-500$) & as 1 &
+      32/32 ok, 0 errors, timing exact \\
+    \addlinespace
+    6 AWGN 25 dB, offsets 1, 37, 500, CFO $\pm50$, $\pm200$, $\pm500$ kHz & as 2 &
+      1600/1600 error-free; CFO 1289 Hz, EVM $-21.5$ dB \\
+    \addlinespace
+    7 Near the coarse limit: $\pm600$, $\pm620$, $\pm640$, $\pm700$ kHz; 615 kHz at 20 dB &
+      600, 620 decode; 640, 700 lost, coarse estimate 1.25 MHz off &
+      33 ok with 0 bit errors; all 32 packets at 640 and 700 kHz end as \texttt{no\_ltf}; at 615 kHz 0
+      of 200 failed \\
+    \bottomrule
+  \end{tabular}
+  \caption{The seven required system conditions.}
+  \label{tab:sys}
+\end{table}
+
+In other tests the short, medium and long channels decode every rate without errors when there is no
+noise, medium at 30 dB gives 200 of 200 error-free packets, and beyond\_cp has an EVM of $-9.0$ dB
+(numerical noise on long), as expected. Packets of 1500 octets have no bit errors with pilot tracking
+and 55286 without. Noise, empty or zero buffers and cut packets are rejected with a suitable state.
+
+\subsection{BER against SNR}
+
+Each point runs the complete receiver on 1000-octet packets with random CFO within $\pm200$~kHz and a
+random start of 50 to 300 samples, in batches of 100 until 100 packet errors or 500 packets, in 1~dB
+steps with a fixed seed. All rates run on the flat channel and 12, 24 and 54~Mbit/s also on medium.
+Figure~\ref{fig:ber} and Table~\ref{tab:snrper} show the results; Appendix~\ref{app:ber} lists bits and
+errors at every point.
+
+\begin{figure}[htbp]
+  \centering
+  \begin{subfigure}{0.58\linewidth}
+    \includegraphics[width=\linewidth]{figures/ber_flat.pdf}
+    \caption{Flat channel, with uncoded theory.}
+  \end{subfigure}\hfill
+  \begin{subfigure}{0.40\linewidth}
+    \includegraphics[width=\linewidth]{figures/ber_multipath.pdf}
+    \caption{Medium channel.}
+  \end{subfigure}
+  \caption{BER against SNR. Triangles are upper bounds where no error was seen.}
+  \label{fig:ber}
+\end{figure}
+
+\begin{table}[htbp]
+  \centering
+  \small
+  \begin{tabular}{lrrrrrrrr}
+    \toprule
+    Mbit/s & 6 & 9 & 12 & 18 & 24 & 36 & 48 & 54 \\
+    \midrule
+    flat (dB) & 3.5 & 4.4 & 6.7 & 8.7 & 11.4 & 14.6 & 18.4 & 19.9 \\
+    medium (dB) & -- & -- & 8.3 & -- & 13.2 & -- & -- & 21.9 \\
+    \bottomrule
+  \end{tabular}
+  \caption{SNR needed for 10\,\% PER.}
+  \label{tab:snrper}
+\end{table}
+
+\textbf{Zero errors.} We never report a BER of zero. Where 500 packets (4\,000\,000 bits) gave no error,
+\eqref{eq:cp} gives BER below $7.5\cdot10^{-7}$ and PER below 0.6\,\%. Viterbi errors come in bursts, so
+the packet bound is the safer one.
+
+\textbf{Discussion.} Higher rates need more SNR, as expected; the higher code rate of one modulation
+costs 0.9 dB (BPSK) to 3.2 dB (16-QAM). Medium needs 1.6 to 2.0 dB more than flat because some
+subcarriers are faded. Packets are lost completely only at the lowest points of the 6, 9 and 12 Mbit/s
+curves. The curves are several dB from an ideal receiver, so we added the imperfections one at a time at
+12 Mbit/s without CFO. The $E_s/N_0$ per active subcarrier needed for 10\,\% PER is 3.5 dB with ideal
+channel knowledge, 5.0 dB with the estimate from two LTF symbols, and 7.5 dB with perfect timing and CFO
+but with pilot tracking (5.1 dB without it); the full receiver needs 7.4 dB. So the gap of about 4 dB is
+the channel estimate (about 1.5 dB) and the phase estimate from four noisy pilots (about 2.4 dB), not
+synchronization. Tracking is still necessary: with a real CFO and no tracking, 85\,\% of long packets
+fail (decision D7).

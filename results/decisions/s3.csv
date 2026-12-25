@@ -1,0 +1,14 @@
+# s3, git ff92dee (uncommitted: agc/), seed 2600, MATLAB 2025b
+method,mbps,snrDb,packets,detected,timingFailureRate,timingFailureUpper95,medianError,perCpMulti,perCpFirst
+pair,12,7,1000,1000,1,1,4,0.04,0.038
+firstpath,12,7,1000,1000,0.995,0.998027846858194,4,0.045,0.043
+pair,12,10,1000,1000,1,1,4,0,0
+firstpath,12,10,1000,1000,1,1,4,0,0
+pair,12,25,1000,1000,1,1,4,0,0
+firstpath,12,25,1000,1000,1,1,4,0,0
+pair,54,23,1000,1000,1,1,4,0.682,0.481
+firstpath,54,23,1000,1000,1,1,4,0.682,0.481
+pair,54,26,1000,1000,1,1,4,0.531,0.367
+firstpath,54,26,1000,1000,1,1,4,0.531,0.367
+pair,54,35,1000,1000,1,1,4,0.411,0.244
+firstpath,54,35,1000,1000,1,1,4,0.411,0.244

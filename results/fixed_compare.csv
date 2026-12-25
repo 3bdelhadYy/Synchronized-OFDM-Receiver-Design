@@ -1,0 +1,29 @@
+# fixed_compare, git a71e13c, seed 2300, MATLAB 2025b
+quantity,condition,difference
+"STF metric on the plateau, largest difference","flat, 10 dB, 300 packets",0.00696921495561292
+"packets with another STF plateau","flat, 10 dB, 300 packets",35
+"coarse CFO, RMS difference (Hz)","flat, 10 dB, 300 packets",918.739620022734
+"packets with another LTF start","flat, 10 dB, 300 packets",0
+"LTF metric, largest difference","flat, 10 dB, 300 packets",0.00333902392577667
+"total CFO, RMS difference (Hz)","flat, 10 dB, 300 packets",243.981715043602
+"corrected samples, error power relative to signal (dB)","flat, 10 dB, 300 packets",-20.5594624139485
+"packets with another CP offset","flat, 10 dB, 300 packets",0
+"packets with other decoded bits","flat, 10 dB, 300 packets",0
+"STF metric on the plateau, largest difference","flat, 20 dB, 300 packets",0.0118914323379287
+"packets with another STF plateau","flat, 20 dB, 300 packets",47
+"coarse CFO, RMS difference (Hz)","flat, 20 dB, 300 packets",883.371116666525
+"packets with another LTF start","flat, 20 dB, 300 packets",0
+"LTF metric, largest difference","flat, 20 dB, 300 packets",0.00405625222089728
+"total CFO, RMS difference (Hz)","flat, 20 dB, 300 packets",221.621745418038
+"corrected samples, error power relative to signal (dB)","flat, 20 dB, 300 packets",-21.3092630669512
+"packets with another CP offset","flat, 20 dB, 300 packets",0
+"packets with other decoded bits","flat, 20 dB, 300 packets",0
+"STF metric on the plateau, largest difference","medium, 20 dB, 300 packets",0.0181846389398517
+"packets with another STF plateau","medium, 20 dB, 300 packets",24
+"coarse CFO, RMS difference (Hz)","medium, 20 dB, 300 packets",911.207332351728
+"packets with another LTF start","medium, 20 dB, 300 packets",0
+"LTF metric, largest difference","medium, 20 dB, 300 packets",0.00419625101053719
+"total CFO, RMS difference (Hz)","medium, 20 dB, 300 packets",240.394104891226
+"corrected samples, error power relative to signal (dB)","medium, 20 dB, 300 packets",-20.5367250496721
+"packets with another CP offset","medium, 20 dB, 300 packets",3
+"packets with other decoded bits","medium, 20 dB, 300 packets",0

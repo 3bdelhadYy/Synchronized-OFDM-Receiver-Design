@@ -1,0 +1,60 @@
+d8
+MATLAB 2025b
+git 2eb6d9c (uncommitted: agc/)
+{
+  "inputBits": [
+    6,
+    8,
+    10,
+    12
+  ],
+  "ncoAmpBits": [
+    8,
+    10,
+    12
+  ],
+  "cordicIter": [
+    8,
+    12,
+    16
+  ],
+  "start": 4,
+  "step": 0.5,
+  "nPackets": 600,
+  "nCfo": 600,
+  "mbps": 12,
+  "octets": 100,
+  "cfoMaxHz": 200000,
+  "seed": 1800,
+  "cfg": {
+    "stfL": 64,
+    "stfThreshold": 0.3,
+    "stfMinRun": 32,
+    "ltfMethod": "firstpath",
+    "ltfThreshold": 0.2,
+    "ltfPathRatio": 0.3,
+    "cpSearch": 4,
+    "backoff": 1,
+    "equalizer": "mmse",
+    "pilotTracking": true,
+    "cpMode": "multi"
+  },
+  "fx": {
+    "inputBits": 12,
+    "inputGain": 2.2293502343261675,
+    "ncoPhaseBits": 24,
+    "ncoTableBits": 12,
+    "ncoAmpBits": 12,
+    "ncoGuardBits": 2,
+    "cordicIter": 16,
+    "cordicBits": 20,
+    "angleBits": 24,
+    "cfoSumLog2": 9,
+    "detBits": 18,
+    "thrBits": 10,
+    "refBits": 8,
+    "energyBits": 18,
+    "rhoBits": 16,
+    "ratioBits": 8
+  }
+}

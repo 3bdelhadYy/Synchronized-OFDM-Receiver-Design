@@ -1,0 +1,117 @@
+% Follows docs/AGC.md and agc/.
+\chapter{Automatic Gain Control (Bonus)}
+\label{ch:agc}
+
+\section{Purpose and requirements}
+
+The converter of Chapter~\ref{ch:fixed} expects a certain input level. A real received level changes
+by tens of decibels with distance, so a gain has to be set before packet detection. The brief asks
+for a separate module that estimates the power and adjusts the gain, is tested with different levels,
+level changes and very small or zero input, and does not disturb synchronization~\cite{brief}.
+
+Our design has these properties: the gain at a sample depends only on earlier samples, it has an upper
+and a lower limit, it settles during the STF and is then frozen until the packet ends. Freezing
+matters, because a gain that changes after the LTF makes the channel estimate wrong for the data,
+and a changing gain during the STF disturbs the correlation.
+
+\section{Method}
+
+The module \path{agc/agc.m} works on blocks of 16 samples, one STF period, so every block inside the
+STF has the same power. The gain used for a block depends only on earlier blocks.
+
+\paragraph{Level and power estimate.} 0~dBFS means a mean $|x|^2$ of 1. The power is the mean of
+$|y|^2$ over a block of \emph{output} samples, after I and Q have been clipped at full scale.
+
+\paragraph{Gain update.} With $P_k$ the block power in dBFS, $G_k$ the gain in dB and target
+$T = -12$~dBFS,
+\begin{equation}
+  G_{k+1} = G_k + \alpha\,(T - P_k), \qquad -20 \le G \le 50~\mathrm{dB},
+\end{equation}
+with $\alpha = 1$. The target leaves about 15~dB between the RMS of I or Q and full scale, for OFDM
+peaks. It is the same level as the fixed-point input scaling of Chapter~\ref{ch:fixed}, so after the
+AGC \texttt{receiver\_fixed} is called with \texttt{inputGain}~$= 1$; its default gain would scale the
+signal a second time.
+
+\paragraph{Clipped blocks.} If more than a quarter of the I and Q values of a block are clipped, the
+true level is unknown, so the gain drops by at least 24~dB.
+
+\paragraph{Freeze and release.} A block more than 6~dB above the level the gain was set for (3~dB if
+the block is heavily clipped, because clipping caps what can be measured) starts a new acquisition of
+3 updates; then the gain is frozen. While frozen, the reference level follows a smaller rise by at most
+1~dB per block, so that a strong part of a weak packet cannot change the gain after the LTF. Four
+blocks in a row more than 6~dB below the reference mean the packet has ended, and the gain is released.
+
+\section{Settling time}
+
+Without clipping, the level error obeys $\epsilon_{k+1} = (1-\alpha)\,\epsilon_k$, stable for
+$0 < \alpha < 2$, and with $\alpha = 1$ one update removes it. In a packet the first block is only
+partly filled or clipped, so up to two further restarts of the acquisition can happen. If the packet
+starts \texttt{off} samples into a block (0 to 15), the last gain change comes at most $80 - $\texttt{off}
+samples after the packet start. So the gain settles within 80 samples, half of the 160-sample STF.
+At SNRs around 10~dB the trigger is marginal and can come a few blocks later, still before the LTF.
+
+Table~\ref{tab:agcset} shows the loop alone, and the settling inside real packets is in
+Table~\ref{tab:agc}.
+
+\begin{table}[htbp]
+  \centering
+  \small
+  \setlength{\tabcolsep}{4pt}
+  \begin{tabular}{rrrr}
+    \toprule
+    Input (dBFS) & Initial error (dB) & $\alpha = 0.5$ & $\alpha = 1$ \\
+    \midrule
+    -60 & 48 & 96 & 16 \\
+    -40 & 28 & 80 & 16 \\
+    -20 & 8 & 48 & 16 \\
+    0 & -12 & 64 & 32 \\
+    \bottomrule
+  \end{tabular}
+  \caption{Samples until the gain is within 1 dB, STF input, freeze delayed (\path{results/agc_settling.csv}).}
+  \label{tab:agcset}
+\end{table}
+
+\section{Test results}
+
+The unit tests of the AGC and its system tests with the receiver pass. With the AGC in front, every
+packet was received at every level from $-70$ to $+10$~dBFS, with the floating-point receiver and with
+the fixed-point receiver (Table~\ref{tab:agc}). Without it, weak packets disappear in the quantization
+and strong ones are clipped. The gain never changed after the LTF, and the largest settling time was
+70 samples, inside the bound of 80.
+
+\begin{table}[htbp]
+  \centering
+  \small
+  \setlength{\tabcolsep}{4pt}
+  \begin{tabular}{rrrrrr}
+    \toprule
+    Input (dBFS) & Gain (dB) & Settling (samples) & 12, flat & 36, flat & 12, \texttt{medium} \\
+    \midrule
+    -70 & 50 & 0 & 100 & 100 & 100 \\
+    -60 & 48 & 53 & 100 & 100 & 100 \\
+    -50 & 38 & 53 & 0 & 84 & 0 \\
+    -40 & 28 & 67 & 0 & 0 & 0 \\
+    -20 & 8 & 67 & 0 & 0 & 0 \\
+    0 & -12 & 67 & 0 & 34.5 & 0 \\
+    10 & -20 & 25 & 6.5 & 100 & 88.5 \\
+    \bottomrule
+  \end{tabular}
+  \caption{Gain, settling, and packet error rate (\%) \emph{without} AGC, 200 packets, 10-bit converter, 20 dB; with AGC it is 0 in every case (\path{results/agc_levels.csv}).}
+  \label{tab:agc}
+\end{table}
+
+Figure~\ref{fig:agcstep} shows two packets of very different level. In the gap the gain is released and
+rises to its limit, so the first samples of the next packet clip until the gain has settled, which is
+still during its STF.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.85\linewidth]{figures/agc_step.pdf}
+  \caption{Input magnitude, output magnitude and gain for packets at $-40$ and $-10$~dBFS.}
+  \label{fig:agcstep}
+\end{figure}
+
+\paragraph{Zero input, noise only, limits.} Zero input gives zero output, finite values and the upper
+gain limit of 50~dB. On noise only the gain stays constant. An input at $+60$~dBFS gives the lower limit
+of $-20$~dB. In 500 noise-only buffers the detector never fired, with or without AGC
+(\path{results/agc_tests.txt}).

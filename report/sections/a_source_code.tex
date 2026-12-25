@@ -1,0 +1,51 @@
+\chapter{Deliverables and How to Run}
+\label{ch:code}
+
+\section{Deliverables}
+
+Table~\ref{tab:folders} maps each deliverable of the brief to its place.
+
+\begin{table}[htbp]
+  \centering
+  \small
+  \begin{tabular}{L{5.2cm}L{9.2cm}}
+    \toprule
+    Deliverable & Where \\
+    \midrule
+    1 Source code & \path{config/}, \path{tx/}, \path{channel/}, \path{rx/}, \path{setup.m} \\
+    2 Independent algorithm tests and results & \path{tests/unit/}, \path{results/tests/unit_full.txt},
+      Chapter~\ref{ch:unit} \\
+    3 Integrated receiver tests and results & \path{tests/system/}, \path{results/tests/system_full.txt},
+      Chapter~\ref{ch:system-tests} \\
+    4 Fixed-point implementation and evaluation & \path{fixed/}, \path{fixed/ref/},
+      \path{results/fixed_*.csv}, Chapter~\ref{ch:fixed} \\
+    5 Engineering decision matrix & \path{docs/DECISIONS.md}, \path{results/decisions/},
+      Chapter~\ref{ch:matrix} \\
+    6 Technical report & \path{report/} \\
+    Bonus: automatic gain control & \path{agc/}, Chapter~\ref{ch:agc} \\
+    Extra: graphical interface, experiment scripts & \path{gui/}, \path{experiments/} \\
+    \bottomrule
+  \end{tabular}
+  \caption{Deliverables and their folders.}
+  \label{tab:folders}
+\end{table}
+
+\section{How to run}
+
+All commands are typed in MATLAB (we used R2025b with the Communications Toolbox and, for the
+reference model, Fixed-Point Designer) from the project folder.
+
+\begin{lstlisting}
+setup                                % add the folders to the path
+addpath tests
+run_tests('all','full')              % all unit and system tests
+addpath experiments
+run_experiments                      % BER, synchronization, figures, fixed point, AGC
+run_experiments({'d1','d2'})         % decision experiments, by name (d1-d8, s1-s4)
+ofdm_gui                             % graphical interface
+\end{lstlisting}
+
+The experiments write tables to \path{results/} and figures to \path{report/figures/}. They reuse saved
+work in \path{results/partial/}; delete that folder after changing the receiver.
+
+The complete source code is submitted separately.

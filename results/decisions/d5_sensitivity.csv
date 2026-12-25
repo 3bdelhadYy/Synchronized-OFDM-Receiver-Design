@@ -1,0 +1,10 @@
+# d5_sensitivity, git 2eb6d9c (uncommitted: agc/), seed 1500, MATLAB 2025b
+decision,criterion,weightFactor,winner,total,changes,winnerWithoutRejection,changesWithoutRejection
+D5,awgnPer,0.5,first,4.51428571428571,0,off,0
+D5,awgnPer,1.5,first,4.68571428571429,0,off,0
+D5,multipathPer,0.5,first,4.51428571428571,0,off,0
+D5,multipathPer,1.5,first,4.68571428571429,0,off,0
+D5,shiftPer,0.5,first,4.55,0,off,0
+D5,shiftPer,1.5,first,4.65,0,off,0
+D5,costSymbols,0.5,first,4.8,0,off,0
+D5,costSymbols,1.5,first,4.4,0,off,0

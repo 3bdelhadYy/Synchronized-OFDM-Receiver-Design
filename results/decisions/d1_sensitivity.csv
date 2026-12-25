@@ -1,0 +1,10 @@
+# d1_sensitivity, git 2eb6d9c (uncommitted: agc/), seed 1100, MATLAB 2025b
+decision,criterion,weightFactor,winner,total,changes,winnerWithoutRejection,changesWithoutRejection
+D1,missed,0.5,L=32,4.49230769230769,0,L=32,0
+D1,missed,1.5,L=32,4.70769230769231,0,L=32,0
+D1,falseAlarm,0.5,L=32,4.53333333333333,0,L=32,0
+D1,falseAlarm,1.5,L=32,4.66666666666667,0,L=32,0
+D1,cfoRmsHz,0.5,L=32,4.7,0,L=32,0
+D1,cfoRmsHz,1.5,L=32,4.5,0,L=32,0
+D1,costWords,0.5,L=32,4.65294117647059,0,L=32,0
+D1,costWords,1.5,L=32,4.54705882352941,0,L=32,0

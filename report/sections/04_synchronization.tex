@@ -1,0 +1,193 @@
+\chapter{Synchronization Algorithms}
+\label{ch:sync}
+
+\section{Packet detection with the STF}
+\label{sec:stf}
+
+The STF repeats every $N = 16$ samples. Following~\cite{brief} (the idea goes back
+to~\cite{schmidl1997}), we correlate the signal with itself one period later over a window of $L$
+samples,
+\begin{align}
+  P(d)   &= \sum_{n=0}^{L-1} r[d+n+N]\, r^*[d+n], \label{eq:P}\\
+  E_1(d) &= \sum_{n=0}^{L-1} |r[d+n]|^2, \qquad
+  E_2(d)  = \sum_{n=0}^{L-1} |r[d+n+N]|^2, \\
+  M(d)   &= \frac{|P(d)|^2}{E_1(d)\,E_2(d)} . \label{eq:M}
+\end{align}
+By the Cauchy--Schwarz inequality $0 \le M \le 1$, and the value does not depend on the received
+amplitude. All three sums are computed as differences of running totals, so the work per sample does
+not grow with $L$; only the delay line does. If $E_1$ or $E_2$ is zero, or below $10^{-10}$ times
+its largest value in the buffer, we set $M = 0$ to avoid dividing by (almost) nothing.
+
+A packet is declared at the first run of at least 16 consecutive values with $M(d) \ge 0.2$.
+
+\paragraph{What to expect.} Inside the STF with signal power $P_s$, $P(d) \approx L P_s$ and
+$E_1 \approx E_2 \approx L(P_s + \sigma^2)$, so the plateau is near
+\begin{equation}
+  M \approx \left( \frac{\rho}{1+\rho} \right)^{2}, \qquad \rho = P_s/\sigma^2 .
+\end{equation}
+It crosses 0.2 at $\rho \approx 0.8$ (about $-0.9$~dB), so detection should start to fail around that
+SNR. With noise only, $M$ is typically of order $1/L$, far below the threshold. The plateau where
+the whole window lies inside the STF is $160 - L - N + 1 = 145 - L$ samples long: 129 samples for
+$L = 16$, 81 for $L = 64$ and only 17 for $L = 128$. These are predictions from the signal
+structure; the measured values are in Chapter~\ref{ch:unit}.
+
+\section{Coarse CFO estimation}
+
+Put the model~\eqref{eq:model} into~\eqref{eq:P}. Inside the STF the signal part has period $N$, so
+$s[n+N] = s[n]$ (with multipath this holds once the channel has filled up), and each product becomes
+\begin{equation}
+  r[d+n+N]\, r^*[d+n] = |x[d+n]|^2\, e^{j 2\pi \Delta f N / f_s} + \text{noise},
+\end{equation}
+where $x$ is the signal after the channel. The phase of $P$ is therefore $2\pi\Delta f N/f_s$. We add
+$P(d)$ over the middle half of the detected run, because its edges contain noise or the start of the
+LTF, and take
+\begin{equation}
+  \widehat{\Delta f}_{c} = \frac{f_s}{2\pi N}\,
+      \arg\!\left( \sum_{d \in \mathcal{D}} P(d) \right).
+  \label{eq:coarse}
+\end{equation}
+The later sample is multiplied by the conjugate of the earlier one, so a positive offset gives a
+positive angle. The angle is only known within $(-\pi, \pi]$, which gives the range
+\begin{equation}
+  |\Delta f| < \frac{f_s}{2N} = 625~\mathrm{kHz}.
+\end{equation}
+Outside it the estimate wraps by $f_s/N = 1.25$~MHz.
+
+\paragraph{Noise.} For one window with $L \ge N$ and high SNR, most noise terms of the sum cancel
+between neighbouring products because the signal is periodic; only the noise on the first and last
+$N$ samples remains. A first-order calculation then gives
+\begin{equation}
+  \mathrm{std}\big(\widehat{\Delta f}_{c}\big) \approx
+  \frac{f_s}{2\pi N} \sqrt{\frac{N}{L^2 \rho}} .
+\end{equation}
+Summing $P$ over the plateau, as~\eqref{eq:coarse} does, lowers this further (Table~\ref{tab:coarse}).
+
+\paragraph{Correction.} The estimate is removed from the whole buffer, with the phase zero at its
+first sample:
+\begin{equation}
+  r_c[n] = r[n]\, e^{-j 2\pi \widehat{\Delta f}_{c} n / f_s}.
+  \label{eq:correct}
+\end{equation}
+
+\section{Packet timing with the LTF}
+
+Let $\ell[n]$, $n = 0,\dots,63$, be one long training symbol, the inverse FFT of $L_k$. For every
+candidate start $d$ we compute the normalised cross-correlation
+\begin{equation}
+  \rho(d) = \frac{\left| \sum_{n=0}^{63} r_c[d+n]\, \ell^*[n] \right|^2}
+                 {\left( \sum_{n=0}^{63} |\ell[n]|^2 \right)
+                  \left( \sum_{n=0}^{63} |r_c[d+n]|^2 \right)}
+  \;\in [0, 1],
+\end{equation}
+and use the fact that the symbol is sent twice:
+\begin{equation}
+  \Lambda(d) = \rho(d) + \rho(d+64).
+\end{equation}
+The pair removes an ambiguity. On a clean preamble, $\rho$ is equal to 1 at both LTF1 and LTF2, so
+a single peak cannot tell them apart. The pair sum is 2 at LTF1, about 1.0 one symbol later, and
+about 1.3 one symbol earlier (where the guard interval matches half of the reference). The other
+values of $\rho$ within 15 samples of the peak stay below 0.04
+(\path{report/evidence/check_ltf_pair.m}).
+
+\paragraph{Choosing the start.} The method used (\texttt{pair}) takes
+$\hat d = \arg\max \Lambda(d)$ in the search range. The alternative \texttt{firstpath} first finds
+$d_0 = \arg\max \Lambda(d)$; its estimate is then the earliest $d \in [d_0 - 15,\, d_0]$ (also inside the search range) with
+$\Lambda(d) \ge 0.3\,\Lambda(d_0)$. LTF2 is taken as $\hat d + 64$; the module also reports where the
+second correlation peak actually is, to check this. The LTF is accepted if
+$\Lambda(\hat d)/2 \ge 0.2$. A third method, \texttt{single} ($\arg\max\rho$), is kept for
+comparison.
+
+\paragraph{Search range.} With $d_s$ and $d_e$ the first and last sample of the STF plateau, we
+search $[d_s + 64,\; d_e + 192]$. LTF1 is 192 samples after the packet start. The lower limit covers
+a plateau that begins up to 128 samples after the packet start, and the upper limit covers any
+plateau that ends at or after the packet start, also when noise cuts it short.
+
+\section{Fine CFO estimation}
+
+The two long symbols are identical and 64 samples apart. With $\hat d$ the start of LTF1 (not of the
+guard interval),
+\begin{equation}
+  P_{\mathrm{LTF}} = \sum_{n=0}^{63} r_c[\hat d+n+64]\, r_c^*[\hat d+n], \qquad
+  \widehat{\Delta f}_{f} = \frac{f_s}{2\pi \cdot 64}\, \arg P_{\mathrm{LTF}} .
+\end{equation}
+The derivation is the same as for the coarse estimate with lag 64 (see also~\cite{moose1994}). The
+range is $|\Delta f| < f_s/128 = 156.25$~kHz, which is why it must follow the coarse correction. The
+total estimate is $\widehat{\Delta f}_{c} + \widehat{\Delta f}_{f}$, and the second correction uses
+\eqref{eq:correct} again on $r_c$. For white noise at high SNR,
+\begin{equation}
+  \mathrm{std}\big(\widehat{\Delta f}_{f}\big) \approx
+  \frac{f_s}{2\pi\cdot 64} \sqrt{\frac{1}{64\,\rho}} .
+\end{equation}
+
+One consequence of the two ranges: if the true offset is above 625~kHz, the coarse estimate is wrong
+by 1.25~MHz. That error is exactly four periods of the fine estimator (four subcarrier spacings), so
+the fine stage cannot see it. The packet is expected to fail at a later stage.
+
+\section{Symbol timing with the cyclic prefix}
+\label{sec:cp}
+
+The cyclic prefix is a copy of samples 64 positions later. For a symbol starting at $d$
+\cite{brief,vandebeek1997},
+\begin{equation}
+  P_{\mathrm{CP}}(d) = \sum_{n=0}^{15} r[d+n+64]\, r^*[d+n].
+\end{equation}
+One symbol has only 16 samples of correlation, so we add the sums of $K$ symbols that follow each
+other every 80 samples and normalise by the two energies. For an offset $o$ from the nominal start
+$d_n$,
+\begin{equation}
+  \mu(o) = \frac{\left| \sum_{m=0}^{K-1} P_{\mathrm{CP}}(d_n + o + 80m) \right|}
+                {\sqrt{\left(\sum_m E_{1,m}(o)\right) \left(\sum_m E_{2,m}(o)\right)}},
+  \qquad \hat o = \arg\max_{o \in [-4, 4]} \mu(o),
+\end{equation}
+where $E_{1,m}$ and $E_{2,m}$ are the energies of the 16 prefix samples and of the 16 samples they
+copy. Symbols that do not fit in the buffer are skipped. The nominal start comes from the LTF
+($\hat d + 128$ is the first prefix sample of SIGNAL). The mode \texttt{off} skips this step,
+\texttt{first} uses $K = 1$ (the one we use) and \texttt{multi} uses $K = 8$ (SIGNAL and seven
+DATA symbols). CP
+timing only refines the LTF result; on its own it cannot tell which symbol is the first one.
+
+\paragraph{Limit on the offset.} The offset that is applied is
+\begin{equation}
+  \hat o_{\mathrm{used}} = \min(\hat o,\; b),
+\end{equation}
+where $b$ is the FFT back-off of Section~\ref{sec:window}. A window moved later than $b$ would reach
+into the next symbol. A window moved earlier stays inside the cyclic prefix for the channels we use
+and only adds a phase slope, which is corrected below. The limit is needed because with multipath the
+delayed copies also repeat, and the metric then peaks late.
+
+The number of DATA symbols is not known before SIGNAL is decoded, so in \texttt{multi} mode a short
+packet can end before the eighth symbol. The noise after it can move the peak by a few samples; the
+same limit covers a late move.
+
+\section{Valid FFT window and delay spread}
+\label{sec:window}
+
+Let the channel have $L_h$ taps, and let the FFT window of a symbol start $b$ samples before the end
+of its cyclic prefix. No sample of the previous symbol enters the window if the window starts at
+least $L_h - 1$ samples after the start of the prefix, and no sample of the next symbol enters if
+$b \ge 0$:
+\begin{equation}
+  0 \le b \le N_{\mathrm{CP}} - (L_h - 1).
+  \label{eq:backoff}
+\end{equation}
+Inside this range the window contains a circular shift of the symbol convolved with the channel, so
+\begin{equation}
+  Y(k) = H(k)\, X(k)\, e^{-j 2\pi k b / 64} + W(k).
+  \label{eq:freqmodel}
+\end{equation}
+For the profiles of Table~\ref{tab:channels}, the largest allowed back-off is 16 (flat), 12 (short),
+8 (medium) and 1 (long), and no value works for \texttt{beyond\_cp}. A timing estimate that is $e$
+samples late changes the effective back-off to $b - e$, so the data symbols stay free of
+interference when
+\begin{equation}
+  b - N_{\mathrm{CP}} + L_h - 1 \;\le\; e \;\le\; b .
+  \label{eq:timingwindow}
+\end{equation}
+
+\paragraph{Phase slope after CP timing.} The channel is measured on the LTF at the LTF timing. If CP
+timing moves the data windows by $\hat o = \hat o_{\mathrm{used}}$ samples, their FFT outputs get an
+extra phase $e^{+j2\pi k \hat o/64}$. Before using $\hat H$ we multiply
+\begin{equation}
+  Y(k) \leftarrow Y(k)\, e^{-j 2\pi k \hat o / 64},
+\end{equation}
+where $k$ is the signed subcarrier number ($-32$ to $31$), not the FFT bin number.

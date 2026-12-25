@@ -1,0 +1,111 @@
+\chapter{Receiver Architecture and Design Choices}
+\label{ch:arch}
+
+\section{Processing chain}
+
+The receiver processes one buffer of samples and looks for one packet. Every stage is a separate
+function with defined inputs and outputs, so it can be tested without the others.
+Table~\ref{tab:chain} lists them in order.
+
+\begin{longtable}{L{0.4cm}L{4.2cm}L{4.4cm}L{5.0cm}}
+  \caption{Receiver stages with their inputs and outputs.}\label{tab:chain}\\
+  \toprule
+  \# & Module & Inputs & Outputs \\
+  \midrule
+  \endfirsthead
+  \toprule
+  \# & Module & Inputs & Outputs \\
+  \midrule
+  \endhead
+  \bottomrule
+  \endfoot
+  1 & \path{stf_metric}, \path{detect_packet} & samples, window $L$, threshold, run length &
+      found flag, plateau limits, $P(d)$, $M(d)$ \\
+  2 & \path{estimate_coarse_cfo}, \path{correct_cfo} & $P(d)$, plateau indices &
+      coarse CFO, corrected samples \\
+  3 & \path{ltf_timing} & corrected samples, search range &
+      found flag, LTF1 start, $\rho(d)$ \\
+  4 & \path{estimate_fine_cfo}, \path{correct_cfo} & corrected samples, LTF1 start &
+      residual CFO, samples after both corrections \\
+  5 & \path{cp_timing} & samples, nominal SIGNAL start &
+      timing offset (at most the back-off), symbol start, metric \\
+  6 & \path{ofdm_demod} & samples, symbol start, back-off & FFT outputs $Y_m(k)$ \\
+  7 & \path{estimate_channel} & samples, LTF1 start, back-off & $\hat H(k)$, noise variance \\
+  8 & \path{equalize_symbols}, \path{track_pilot_phase} & $Y$, $\hat H$, noise variance &
+      symbols, gain $g$, variance $v$, phase per symbol \\
+  9 & \path{decode_signal}, \path{decode_data} & equalized data subcarriers, $g$, $v$ &
+      rate, length, PSDU bits, scrambler seed \\
+\end{longtable}
+
+The top-level function \path{receiver} only calls these in order. It returns one structure holding
+all intermediate signals, which the tests, the plots and the interface all read. If a stage cannot
+continue, the receiver does not raise an error. It stops and reports one of the states
+\texttt{no\_packet}, \texttt{no\_ltf}, \texttt{bad\_signal}, \texttt{truncated} or
+\texttt{bad\_data}; otherwise the state is \texttt{ok}. Here \texttt{ok} only means that the chain
+ran to the end. Only the simulation knows whether the bits are correct.
+
+Everything after the CFO correction is in one function, \path{demod_decode}, which the floating-point
+and fixed-point receivers both call. The fixed-point receiver computes its own CP timing in integers
+and hands it over; otherwise the two share this code, so any difference between them comes from the
+fixed-point part alone.
+
+\section{Design choices}
+
+This section gives the reasoning we could do before running experiments. The scored comparison of
+the alternatives is in Chapter~\ref{ch:matrix}.
+
+\paragraph{Two CFO stages.} The standard allows $\pm20$~ppm carrier error at each end
+(clause 17.3.9.4)~\cite{ieee80211a}. The worst relative offset at 5.825~GHz is then
+$40\cdot10^{-6} \times 5.825\cdot10^{9} \approx 233$~kHz. The LTF estimator alone can only handle
+$\pm156.25$~kHz, so it cannot be used by itself. The STF estimator covers $\pm625$~kHz with a wide
+margin, but its lag is four times shorter, which makes it noisier. We therefore use the STF for the
+large part and the LTF for what is left.
+
+\paragraph{Plateau detector.} The STF metric stays high over many samples, so we ask for a minimum
+run of 16 values above the threshold and not for one peak. A single noise spike or a short periodic burst then
+does not count as a packet.
+
+\paragraph{LTF timing on a pair of peaks.} The long symbol is sent twice, so we look for two
+correlation peaks 64 samples apart. A method that steps back to the first path was also built; it
+did not do better in our tests (Chapter~\ref{ch:matrix}).
+
+\paragraph{One sample of back-off.} The FFT window starts one sample inside the cyclic prefix. This
+tolerates a timing estimate that is one sample late, and it is still free of inter-symbol
+interference for the \texttt{long} profile (Section~\ref{sec:window}).
+
+\paragraph{CP timing may only move the window late by the back-off.} CP timing can move the FFT
+window from the LTF position by up to 4 samples. Moving earlier only goes further into the cyclic
+prefix, but moving later than the back-off takes samples of the next symbol. On multipath the CP
+metric does peak late, so the offset is limited (Section~\ref{sec:cp}).
+
+\paragraph{Soft decisions.} The demapper passes log-likelihood ratios, weighted by the channel
+strength of each subcarrier, to the Viterbi decoder. A faded subcarrier then counts for less.
+
+\paragraph{Pilot tracking.} After CFO correction a small residual $\varepsilon$ remains. It rotates
+the constellation by $2\pi\varepsilon \cdot 4\,\mu$s more in every symbol, so over a long packet
+even a residual of about 1~kHz adds up to several radians. The four pilots measure this rotation.
+
+\begin{table}[htbp]
+  \centering
+  \small
+  \begin{tabular}{llll}
+    \toprule
+    Setting & Field in \path{rx_config} & Default & Compared in \\
+    \midrule
+    STF window $L$ & \texttt{stfL} & 64 & D1 \\
+    Detection threshold & \texttt{stfThreshold} & 0.2 & D2 \\
+    Minimum run & \texttt{stfMinRun} & 16 & D2 \\
+    LTF method & \texttt{ltfMethod} & pair & D4 \\
+    LTF detection level & \texttt{ltfThreshold} & 0.2 & - \\
+    First-path ratio & \texttt{ltfPathRatio} & 0.3 & - \\
+    CP mode & \texttt{cpMode} & first & D5 \\
+    CP search range & \texttt{cpSearch} & $\pm4$ & - \\
+    FFT back-off & \texttt{backoff} & 1 & - \\
+    Equalizer & \texttt{equalizer} & mmse & D6 \\
+    Pilot tracking & \texttt{pilotTracking} & on & D7 \\
+    \bottomrule
+  \end{tabular}
+  \caption{Final receiver settings (\path{config/rx_config.m}). D1 to D7 refer to the decisions
+           in Chapter~\ref{ch:matrix}.}
+  \label{tab:defaults}
+\end{table}

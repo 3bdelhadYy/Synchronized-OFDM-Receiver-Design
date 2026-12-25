@@ -1,0 +1,71 @@
+Running test_agc_receiver
+12 Mbit/s, flat, -60 dBFS: 200/200 error-free (no AGC 200), CFO rms 616 Hz (616), mean |timing| 0.00 (0.00)
+12 Mbit/s, flat, -30 dBFS: 200/200 error-free (no AGC 200), CFO rms 616 Hz (616), mean |timing| 0.00 (0.00)
+12 Mbit/s, flat, 0 dBFS: 200/200 error-free (no AGC 200), CFO rms 616 Hz (616), mean |timing| 0.00 (0.00)
+12 Mbit/s, medium, -60 dBFS: 200/200 error-free (no AGC 200), CFO rms 658 Hz (658), mean |timing| 0.00 (0.00)
+12 Mbit/s, medium, -30 dBFS: 200/200 error-free (no AGC 200), CFO rms 658 Hz (658), mean |timing| 0.00 (0.00)
+12 Mbit/s, medium, 0 dBFS: 200/200 error-free (no AGC 200), CFO rms 658 Hz (658), mean |timing| 0.00 (0.00)
+36 Mbit/s, flat, -60 dBFS: 200/200 error-free (no AGC 200), CFO rms 646 Hz (646), mean |timing| 0.00 (0.00)
+36 Mbit/s, flat, -30 dBFS: 200/200 error-free (no AGC 200), CFO rms 646 Hz (646), mean |timing| 0.00 (0.00)
+36 Mbit/s, flat, 0 dBFS: 200/200 error-free (no AGC 200), CFO rms 646 Hz (646), mean |timing| 0.00 (0.00)
+36 Mbit/s, medium, -60 dBFS: 200/200 error-free (no AGC 200), CFO rms 593 Hz (593), mean |timing| 0.00 (0.00)
+36 Mbit/s, medium, -30 dBFS: 200/200 error-free (no AGC 200), CFO rms 593 Hz (593), mean |timing| 0.00 (0.00)
+36 Mbit/s, medium, 0 dBFS: 200/200 error-free (no AGC 200), CFO rms 593 Hz (593), mean |timing| 0.00 (0.00)
+.10-bit, -60 dBFS, 12 Mbit/s, flat: without AGC 0/100, with AGC 100/100
+10-bit, -60 dBFS, 36 Mbit/s, flat: without AGC 0/100, with AGC 100/100
+10-bit, -60 dBFS, 12 Mbit/s, medium: without AGC 0/100, with AGC 100/100
+..
+Done test_agc_receiver
+__________
+
+Running test_ber_sweep
+......
+Done test_ber_sweep
+__________
+
+Running test_fixed_receiver
+SIGNAL start differs by +1: 6 Mbit/s, CFO -82695 Hz
+SIGNAL start differs by +1: 12/12/16 6 Mbit/s, CFO -359613 Hz
+..SIGNAL start differs by +1: medium, trial 15
+SIGNAL start differs by +1: long, trial 10
+......CFO rms error at 4/6/12 input bits: 1326.3 / 234.7 / 6.4 Hz
+.. .
+Done test_fixed_receiver
+__________
+
+Running test_simulate_link
+....
+Done test_simulate_link
+__________
+
+Running test_system_failures
+FAIL inputs: statuses no_packet,no_packet,no_packet,no_ltf,no_packet,no_ltf,no_ltf,bad_signal,truncated | ok all false: 1
+.
+Done test_system_failures
+__________
+
+Running test_system_multipath
+MP short/medium/long no noise | expected: all rates: 0 bit errors, status ok | status: ok:24 | CFO error: 2.842e-13 Hz | timing error: 0 samples | bit errors/score: 0 | EVM: -306.389 dB
+.MP medium 30 dB 12 Mb/s | expected: >=95% error-free (200/200) | status: ok:200 | CFO error: 561.7 Hz | timing error: 0 samples | bit errors/score: 0 | EVM: -23.621 dB
+.MP beyond_cp vs long EVM | expected: beyond_cp worse by >10 dB (long -308.12, beyond -8.97 dB) | status: ok:2 | CFO error: 1.705e-13 Hz | timing error: 0 samples | bit errors/score: 0 | EVM: -8.974 dB
+.MP cpMode off/first/multi | expected: short & medium, all rates: 0 errors | status: ok:48 | CFO error: 2.842e-13 Hz | timing error: 0 samples | bit errors/score: 0 | EVM: -306.188 dB
+.MP pilot tracking on vs off | expected: 1500 octets, 20 dB: on cost 0 <= off cost 55286 | status: ok:20 | CFO error: 1296 Hz | timing error: 0 samples | bit errors/score: 5.529e+04 | EVM: 3.569 dB
+.
+Done test_system_multipath
+__________
+
+Running test_system_required
+1 ideal | expected: all rates: 0 bit errors, exact timing, |CFO err|<1 Hz | status: ok:8 | CFO error: 5.684e-13 Hz | timing error: 0 samples | bit errors: 0 | EVM: -309.844 dB
+.2 AWGN 25 dB | expected: per rate >=95% error-free (1600/1600 overall) | status: ok:1600 | CFO error: 1432 Hz | timing error: 0 samples | bit errors: 0 | EVM: -21.285 dB
+.3 timing offset only | expected: all rates/offsets: 0 errors, exact timing, |CFO err|<1 Hz | status: ok:32 | CFO error: 5.684e-13 Hz | timing error: 0 samples | bit errors: 0 | EVM: -308.864 dB
+.4 CFO only | expected: all rates/CFOs: 0 errors, exact timing, |CFO err|<1 Hz | status: ok:56 | CFO error: 5.821e-11 Hz | timing error: 0 samples | bit errors: 0 | EVM: -271.310 dB
+.5 timing offset with CFO | expected: all rates/pairs: 0 errors, exact timing, |CFO err|<1 Hz | status: ok:32 | CFO error: 5.821e-11 Hz | timing error: 0 samples | bit errors: 0 | EVM: -271.326 dB
+.6 AWGN+timing+CFO 25 dB | expected: per rate >=95% error-free (1600/1600 overall) | status: ok:1600 | CFO error: 1289 Hz | timing error: 0 samples | bit errors: 0 | EVM: -21.491 dB
+.7 CFO near coarse limit | expected: 600/620 kHz work; 640/700 wrap by 1.25 MHz and are lost; 615 kHz@20dB fails 0/200 | status: ok:33,no_ltf:32 | CFO error: 654.2 Hz | timing error: 15 samples | bit errors: 0 | EVM: -19.017 dB
+.
+Done test_system_required
+__________
+
+
+Test summary (system, full): 37 passed, 0 failed, 37 total.
+ERROR: MATLAB error Exit Status: 0xc0000005, Access violation

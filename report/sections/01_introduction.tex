@@ -1,0 +1,39 @@
+\chapter{Introduction}
+\label{ch:intro}
+
+OFDM sends data on many narrow subcarriers at the same time. Each subcarrier sees an almost flat
+channel, so equalization needs only one complex division per subcarrier. The price is that the
+receiver must be synchronized well. It has to notice that a packet has arrived, estimate and remove
+the carrier frequency offset (CFO) between the two oscillators, and place its FFT window where it
+does not collect samples from a neighbouring symbol. If any of these fails, the subcarriers are no
+longer orthogonal or the packet is simply lost, no matter how good the decoder is.
+
+In this project we built a MATLAB receiver for the OFDM physical layer of IEEE
+802.11a~\cite{ieee80211a}, following the course project description~\cite{brief}. The receiver does,
+in this order: packet detection on the short training field (STF), coarse CFO estimation, timing on
+the long training field (LTF), fine CFO estimation, symbol timing from the cyclic prefix (CP),
+channel estimation, equalization and Viterbi decoding. We wrote the synchronization algorithms
+ourselves. From the libraries we use only the FFT and inverse FFT and the convolutional encoder and
+Viterbi decoder; constellation mapping and soft demapping are also our own code.
+
+The project has the following parts.
+\begin{itemize}
+  \item A transmitter for all eight 802.11a data rates and a channel model with multipath, timing
+        offset, CFO and white noise.
+  \item Each receiver algorithm as a separate module with its own tests, then the complete receiver
+        with system tests and BER curves.
+  \item A fixed-point version of synchronization and CFO correction.
+  \item A decision matrix for the main design choices.
+  \item A graphical interface, and automatic gain control (AGC) as the optional bonus task.
+\end{itemize}
+
+Two points are outside our scope. We work entirely in complex baseband at 20~MHz, without any radio
+front end, and we do not model a sampling clock offset. We also do not implement the whole standard:
+there is no transmit windowing, no MAC layer and no clear channel assessment.
+
+Chapter~\ref{ch:system} describes the signal model and the packet. Chapter~\ref{ch:arch} gives the
+receiver structure and the reasons for the main choices. Chapters~\ref{ch:sync} and~\ref{ch:data}
+derive the algorithms. Chapter~\ref{ch:testmethod} explains how we test, and in particular where the
+expected values come from. The results follow in Chapters~\ref{ch:unit} to~\ref{ch:fixed}, the
+decision matrix in Chapter~\ref{ch:matrix}, and then AGC, the interface, limitations and
+conclusions.

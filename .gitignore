@@ -1,0 +1,31 @@
+# IEEE copyrighted document: keep local, do not publish
+802.11a.pdf
+
+# MATLAB
+*.asv
+*.autosave
+slprj/
+
+# Text extracted from the IEEE document
+docs/ref/
+*.stackdump
+
+# Intermediate experiment data (can be regenerated)
+results/partial/
+results/tiny/
+results/gui/
+
+# Zip files built from the repository
+deliverables/
+
+# Local only: course handout, planning notes, discussion sheet
+CIE_478_Project_Fall_2026.pdf
+PLAN.md
+docs/briefs/
+report/sections/b_questions.tex
+
+# Secrets
+.env
+.env.*
+*.pem
+*.key

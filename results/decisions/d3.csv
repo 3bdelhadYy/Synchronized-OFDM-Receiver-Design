@@ -1,0 +1,5 @@
+# d3, git 2eb6d9c (uncommitted: agc/), seed 1300, MATLAB 2025b
+decision,alternative,rmsHz_value,rmsHz_score,capturedHz_value,capturedHz_score,costMults_value,costMults_score,total,rejected,reason,tied,selected,winnerWithoutRejection,rmsHz_10dB,rmsHz_20dB,packets
+D3,coarse only,1540.00707931218,5,600000,5,7360,5,5,1,no fine stage (brief task 4),0,0,1,2114.5524787564,521.45126641751,10000
+D3,fine only,1490.74258662861,5,150000,1,7616,5,3.4,1,no coarse stage (brief task 2),0,0,0,2011.24396820432,632.079599052278,10000
+D3,coarse then fine,1490.74258662861,5,600000,5,14976,3,4.6,0,,0,1,0,2011.24396820432,632.079599052278,10000

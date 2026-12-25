@@ -1,0 +1,5 @@
+# d4, git 2eb6d9c (uncommitted: agc/), seed 1400, MATLAB 2025b
+decision,alternative,awgnFailures_value,awgnFailures_score,multipathFailures_value,multipathFailures_score,cost_value,cost_score,total,rejected,reason,tied,selected,winnerWithoutRejection,fail_flat0dB,fail_flat5dB,fail_flat10dB,fail_short10dB,fail_short20dB,fail_medium10dB,fail_medium20dB,fail_long10dB,fail_long20dB,minPacketsPerCondition
+D4,single,0.429711792252022,1,0.501222222222222,1,323,5,1.8,0,,0,0,0,0.284802043422733,0.493,0.511333333333333,0.494666666666667,0.510666666666667,0.508333333333333,0.495666666666667,0.496333333333333,0.501666666666667,783
+D4,pair,0,5,0,5,355,5,5,0,,1,1,1,0,0,0,0,0,0,0,0,0,783
+D4,firstpath,0,5,0,5,364,5,5,0,,1,0,0,0,0,0,0,0,0,0,0,0,783

@@ -1,0 +1,8 @@
+# d4_sensitivity, git 2eb6d9c (uncommitted: agc/), seed 1400, MATLAB 2025b
+decision,criterion,weightFactor,winner,total,changes,winnerWithoutRejection,changesWithoutRejection
+D4,awgnFailures,0.5,pair,5,0,pair,0
+D4,awgnFailures,1.5,pair,5,0,pair,0
+D4,multipathFailures,0.5,pair,5,0,pair,0
+D4,multipathFailures,1.5,pair,5,0,pair,0
+D4,cost,0.5,pair,5,0,pair,0
+D4,cost,1.5,pair,5,0,pair,0

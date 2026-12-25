@@ -1,0 +1,46 @@
+\chapter{Limitations}
+\label{ch:limits}
+
+\section{From the design}
+
+These follow from how the model and the receiver are built.
+\begin{itemize}
+  \item There is no sampling clock offset in the channel model and no correction for it. With both
+        clocks within 20~ppm, the drift can reach one sample after about 25\,000 samples, which a
+        long packet at a low rate exceeds.
+  \item The channel is fixed during a packet and estimated once from the LTF. Time-varying channels
+        are not covered.
+  \item The receiver handles one packet per buffer and takes the first plateau it finds.
+  \item The CFO range is limited to $\pm625$~kHz. An offset outside it is not recognised as such;
+        the packet just fails later.
+  \item CP timing in \texttt{multi} mode uses up to eight symbol positions before the packet length
+        is known, so for a short packet some of them may lie after its end. The search is limited to
+        $\pm4$ samples, and a late move is limited to the back-off.
+  \item The Viterbi traceback of 96 is not identical to maximum likelihood decoding at very high
+        noise levels (Section~\ref{sec:wrongtests}).
+  \item Delay spread beyond the cyclic prefix causes inter-symbol interference that a one-tap
+        equalizer cannot remove.
+  \item SIGNAL is protected by one parity bit and there is no frame check on the payload, so the
+        receiver itself cannot tell whether the delivered bits are correct.
+  \item Below about 10~dB SNR the AGC can keep the gain set on the noise, so a packet is up to 11~dB
+        above the target and can clip.
+  \item The fixed-point input gain is set for a nominal level of $-12$~dBFS.
+\end{itemize}
+
+\section{From the measurements}
+
+\begin{itemize}
+  \item With one CP symbol the exact boundary is found in only 17 to 64\,\% of multipath packets. No
+        effect on the packet error rate was measured.
+  \item LTF timing follows the strongest path. If that path arrives 4 samples after the first one,
+        24\,\% of 54~Mbit/s packets are still wrong at 35~dB (Chapter~\ref{ch:matrix}).
+  \item At 8 input bits the fixed-point receiver sometimes places SIGNAL one sample later than the
+        floating-point one (seen on \texttt{medium}, \texttt{long} and 6~Mbit/s packets in the system
+        tests); those packets still decode.
+  \item A payload chosen to cancel the scrambler has large peaks, clips and gives bit errors at
+        24~Mbit/s and above in the fixed-point receiver.
+  \item Because of the energy floor, the fixed-point receiver does not detect signals more than about
+        30~dB below the nominal level unless the AGC is in front of it.
+  \item Channel estimation and pilot tracking together cost several dB against ideal decoding
+        (Chapter~\ref{ch:ber}).
+\end{itemize}

@@ -1,0 +1,8 @@
+# d6_sensitivity, git 2eb6d9c (uncommitted: agc/), seed 1600, MATLAB 2025b
+decision,criterion,weightFactor,winner,total,changes,winnerWithoutRejection,changesWithoutRejection
+D6,snrLossDb,0.5,mmse,5,0,mmse,0
+D6,snrLossDb,1.5,mmse,5,0,mmse,0
+D6,peakOutput,0.5,mmse,5,0,mmse,0
+D6,peakOutput,1.5,mmse,5,0,mmse,0
+D6,opsPerSubcarrier,0.5,mmse,5,0,mmse,0
+D6,opsPerSubcarrier,1.5,mmse,5,0,mmse,0

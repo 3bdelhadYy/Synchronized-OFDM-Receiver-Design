@@ -1,0 +1,47 @@
+\section{Automatic Gain Control (Bonus)}
+\label{sec:agc}
+
+The AGC is a separate module working on blocks of 16 samples (one STF period). The gain of a block
+depends only on earlier blocks, stays within $-20$ to 50 dB and is frozen before the LTF, since a later
+change would spoil the channel estimate.
+
+\textbf{Power estimate and gain rule.} $P_k$ is the mean $|y|^2$ of output block $k$ in dBFS, after I
+and Q clipping, and the gain in dB is $G_{k+1}=G_k+\alpha(T-P_k)$ with target $T=-12$ dBFS (about 15 dB
+headroom) and $\alpha=1$. If over a quarter of a block is clipped, the gain drops by at least 24 dB. A
+block well above the expected level starts a new acquisition of 3 updates, then the gain freezes; four
+blocks more than 6 dB below release it.
+
+\textbf{Convergence.} Without clipping the level error follows $\epsilon_{k+1}=(1-\alpha)\epsilon_k$. On
+an STF at $-60$ to 0 dBFS the gain is within 1 dB after 48 to 96 samples with $\alpha=0.5$ and 16 to 32
+with $\alpha=1$. In packets it settles within 80 samples, half of the STF (largest measured 70).
+Figure~\ref{fig:agc} shows level changes: in the gap the gain rises, so the next packet clips until the
+gain has settled.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.48\linewidth]{figures/agc_step.pdf}
+  \caption{AGC on packets at $-40$ and $-10$ dBFS: input, output and gain.}
+  \label{fig:agc}
+\end{figure}
+
+\textbf{Zero input and integration.} Zero input gives zero output, finite values and 50 dB gain. In 500
+noise-only buffers the detector never fired, with or without AGC. With a 10-bit converter and the AGC in
+front, every packet was received from $-70$ to $+10$ dBFS, in floating and fixed point, and the gain
+never changed after the LTF. Without it many packets fail (Table~\ref{tab:agc}).
+
+\begin{table}[htbp]
+  \centering
+  \small
+  \begin{tabular}{lrrrrrrr}
+    \toprule
+    Input (dBFS) & $-70$ & $-60$ & $-50$ & $-40$ & $-20$ & 0 & 10 \\
+    \midrule
+    AGC gain (dB) & 50 & 48 & 38 & 28 & 8 & $-12$ & $-20$ \\
+    12 Mbit/s flat & 100 & 100 & 0 & 0 & 0 & 0 & 6.5 \\
+    36 Mbit/s flat & 100 & 100 & 84 & 0 & 0 & 34.5 & 100 \\
+    12 Mbit/s medium & 100 & 100 & 0 & 0 & 0 & 0 & 88.5 \\
+    \bottomrule
+  \end{tabular}
+  \caption{PER (\%) \emph{without} AGC, 200 packets at 20 dB; with AGC it is 0 in every case.}
+  \label{tab:agc}
+\end{table}

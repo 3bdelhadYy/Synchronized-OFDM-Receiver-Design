@@ -1,0 +1,45 @@
+\section{Introduction and System Model}
+\label{sec:intro}
+
+OFDM allows one complex division per subcarrier for equalization, but only if the receiver is well
+synchronized: it must notice the packet, remove the carrier frequency offset (CFO) and place its FFT
+window correctly. We built such a receiver in MATLAB for the OFDM physical layer of IEEE
+802.11a~\cite{ieee80211a}, following the course project description~\cite{brief}. Synchronization,
+mapping and soft demapping are our own code; only the FFT, convolutional encoder and Viterbi decoder
+come from libraries. We work in complex baseband, without a radio front end or sampling clock offset,
+and leave out the parts of the standard the receiver does not need. Table~\ref{tab:params} gives the
+parameters and channels.
+
+\begin{table}[htbp]
+  \centering
+  \small
+  \begin{tabular}{L{3.4cm}L{11.6cm}}
+    \toprule
+    Parameter & Value \\
+    \midrule
+    Sampling rate $f_s$ & 20 MHz \\
+    OFDM symbol & 64-point FFT (312.5 kHz spacing) and 16-sample cyclic prefix (CP), 4 $\mu$s \\
+    Subcarriers & 48 data, 4 pilots at $k=\pm7,\pm21$; DC and $|k|>26$ unused \\
+    Rates (Mbit/s) & 6, 9 (BPSK 1/2, 3/4); 12, 18 (QPSK); 24, 36 (16-QAM); 48, 54 (64-QAM 2/3, 3/4) \\
+    Packet (samples) & STF 160, guard 32, LTF1 64, LTF2 64, SIGNAL 80, DATA symbols of 80 \\
+    Coding & scrambler $x^7+x^4+1$; convolutional code $(133,171)_8$, punctured; interleaver; Gray
+      mapping \\
+    Channel profiles (tap delays in samples) & flat (0); short (0,1,3,4; 200 ns); medium (0,4,8; 400 ns);
+      long (0,4,15; 750 ns); beyond\_cp (0,4,15,24; 1200 ns) \\
+    \bottomrule
+  \end{tabular}
+  \caption{System parameters, following~\cite{ieee80211a}, and our fixed unit-energy channel profiles.}
+  \label{tab:params}
+\end{table}
+
+The short training field (STF) is ten periods of 16 samples. The long training field (LTF) is one
+known 64-sample symbol $\ell[n]$, with values $L_k=\pm1$ on the subcarriers, sent twice. SIGNAL carries
+the rate, length and one parity bit. With packet $s[n]$, channel $h[l]$ of $L_h$ taps, timing offset
+$n_0$, CFO $\Delta f$ and complex white noise of variance $\sigma^2$, the receiver gets
+\begin{equation*}
+  r[n] = e^{j2\pi \Delta f n / f_s} \sum_{l=0}^{L_h-1} h[l]\, s[n - n_0 - l] + w[n].
+\end{equation*}
+
+\textbf{SNR.} Our SNR is the mean packet power after the multipath filter divided by $\sigma^2$, so
+it refers to the full 20~MHz. Only 52 of 64 subcarriers carry energy, so the SNR per active subcarrier
+is $10\log_{10}(64/52)\approx0.9$~dB higher.

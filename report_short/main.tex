@@ -1,0 +1,70 @@
+% CIE 478 final project report. Compile with pdfLaTeX (Overleaf), then BibTeX.
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{subcaption}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{longtable}
+\usepackage{url}
+\usepackage[hidelinks]{hyperref}
+
+% Ragged paragraph column for wide tables.
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+
+\setlength{\parskip}{0.35em}
+\setlength{\parindent}{0pt}
+\emergencystretch=2em
+\renewcommand{\topfraction}{0.9}
+\renewcommand{\bottomfraction}{0.8}
+\renewcommand{\textfraction}{0.08}
+\renewcommand{\floatpagefraction}{0.8}
+
+\begin{document}
+
+\begin{center}
+  {CIE 478: Advanced Wireless Communication Systems, Fall 2026\par}
+  \vspace{0.6em}
+  {\LARGE\bfseries Synchronized OFDM Receiver Design\par}
+  \vspace{0.2em}
+  {\large Algorithms, Verification, and Fixed-Point Implementation\par}
+  \vspace{0.8em}
+  \begin{tabular}{c}
+    Abdelhady Mohamed \\
+    Youssef Allam \\
+    Aml Tarek \\
+  \end{tabular}
+\end{center}
+
+\begin{abstract}
+We designed and tested a synchronized receiver for the OFDM physical layer of IEEE 802.11a in MATLAB,
+for all eight data rates. All 119 unit tests and 37 system tests pass. With 1000-octet packets, a
+packet error rate of 10\,\% needs an SNR of 3.5~dB at 6~Mbit/s and 19.9~dB at 54~Mbit/s on a flat
+channel. A fixed-point synchronizer with 8-bit input loses at most 0.09~dB, and an automatic gain
+control lets the receiver work from $-70$ to $+10$~dBFS with a 10-bit converter. The main design
+choices were made with a weighted decision matrix.
+\end{abstract}
+
+\input{sections/01_system}
+\input{sections/02_architecture}
+\input{sections/03_algorithms}
+\input{sections/04_unit_tests}
+\input{sections/05_integration}
+\input{sections/06_fixed_point}
+\input{sections/07_decisions}
+\input{sections/08_agc}
+\input{sections/09_interface}
+\input{sections/10_conclusion}
+
+\bibliographystyle{plain}
+\bibliography{references}
+
+\appendix
+\input{sections/11_appendix}
+
+\end{document}

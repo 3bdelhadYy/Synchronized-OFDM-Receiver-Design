@@ -1,0 +1,4 @@
+# d6, git 2eb6d9c (uncommitted: agc/), seed 1600, MATLAB 2025b
+decision,alternative,snrLossDb_value,snrLossDb_score,peakOutput_value,peakOutput_score,opsPerSubcarrier_value,opsPerSubcarrier_score,total,rejected,reason,tied,selected,winnerWithoutRejection,snrAtPer10_flat,snrAtPer10_medium,snrAtPer10_long,packetsPerSnrPoint
+D6,zf,0,5,1000000000000,2,4.27777777777778,5,4.25,0,,0,0,0,5.48830000296775,7.17758087019688,6.72846676534739,600
+D6,mmse,0,5,9.09090909090909,5,4.33333333333333,5,5,0,,0,1,1,5.48830000296775,7.17758087019688,6.72846676534739,600

@@ -1,0 +1,8 @@
+# s2_sensitivity, git ff92dee (uncommitted: agc/), seed 2000, MATLAB 2025b
+decision,criterion,weightFactor,winner,total,changes,winnerWithoutRejection,changesWithoutRejection
+S2,missed,0.5,L=64 thr=0.2 run=16,4.8,0,L=64 thr=0.2 run=16,0
+S2,missed,1.5,L=64 thr=0.2 run=16,4.4,0,L=32 thr=0.2 run=16,1
+S2,falseAlarm,0.5,L=64 thr=0.2 run=16,4.46666666666667,0,L=32 thr=0.2 run=16,1
+S2,falseAlarm,1.5,L=64 thr=0.2 run=16,4.73333333333333,0,L=64 thr=0.2 run=16,0
+S2,multipathMissed,0.5,L=64 thr=0.2 run=16,4.55,0,L=64 thr=0.2 run=16,0
+S2,multipathMissed,1.5,L=64 thr=0.2 run=16,4.65,0,L=64 thr=0.2 run=16,0

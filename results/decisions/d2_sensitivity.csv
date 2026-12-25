@@ -1,0 +1,8 @@
+# d2_sensitivity, git 2eb6d9c (uncommitted: agc/), seed 1200, MATLAB 2025b
+decision,criterion,weightFactor,winner,total,changes,winnerWithoutRejection,changesWithoutRejection
+D2,missed,0.5,thr=0.2 run=16,5,0,thr=0.2 run=16,0
+D2,missed,1.5,thr=0.2 run=16,5,0,thr=0.2 run=16,0
+D2,falseAlarm,0.5,thr=0.2 run=16,5,0,thr=0.2 run=16,0
+D2,falseAlarm,1.5,thr=0.2 run=16,5,0,thr=0.2 run=16,0
+D2,multipathMissed,0.5,thr=0.2 run=16,5,0,thr=0.2 run=16,0
+D2,multipathMissed,1.5,thr=0.2 run=16,5,0,thr=0.2 run=16,0

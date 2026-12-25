@@ -1,0 +1,25 @@
+agc_settling
+MATLAB 2025b
+git a71e13c
+{
+  "agc": {
+    "targetDb": -12,
+    "fullScale": 1,
+    "saturate": 1,
+    "blockLen": 16,
+    "powerMin": 1E-12,
+    "loopGain": 1,
+    "minGainDb": -20,
+    "maxGainDb": 50,
+    "initialGainDb": 0,
+    "clipFraction": 0.25,
+    "clipStepDb": 24,
+    "acquireBlocks": 3,
+    "attackDb": 6,
+    "refRiseDb": 1,
+    "releaseDb": 6,
+    "releaseBlocks": 4
+  },
+  "acquireBlocks": 20,
+  "seed": 3100
+}

@@ -1,0 +1,49 @@
+d4
+MATLAB 2025b
+git 2eb6d9c (uncommitted: agc/)
+{
+  "methods": [
+    "single",
+    "pair",
+    "firstpath"
+  ],
+  "channel": [
+    "flat",
+    "flat",
+    "flat",
+    "short",
+    "short",
+    "medium",
+    "medium",
+    "long",
+    "long"
+  ],
+  "snr": [
+    0,
+    5,
+    10,
+    10,
+    20,
+    10,
+    20,
+    10,
+    20
+  ],
+  "nPackets": 3000,
+  "octets": 100,
+  "cfoMaxHz": 200000,
+  "seed": 1400,
+  "cfg": {
+    "stfL": 64,
+    "stfThreshold": 0.3,
+    "stfMinRun": 32,
+    "ltfMethod": "firstpath",
+    "ltfThreshold": 0.2,
+    "ltfPathRatio": 0.3,
+    "cpSearch": 4,
+    "backoff": 1,
+    "equalizer": "mmse",
+    "pilotTracking": true,
+    "cpMode": "multi"
+  }
+}

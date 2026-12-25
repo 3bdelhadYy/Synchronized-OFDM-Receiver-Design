@@ -1,0 +1,11 @@
+# s4_curve_m54_medium_float, git b5fba1e (uncommitted: config/rx_config.m fixed/fixed_config.m), seed 2700, MATLAB 2025b
+snrDb,packets,per1
+20,600,0.168333333333333
+20.5,600,0.1
+21,600,0.0466666666666667
+21.5,600,0.03
+22,600,0.005
+22.5,600,0
+23,600,0
+23.5,600,0
+24,600,0

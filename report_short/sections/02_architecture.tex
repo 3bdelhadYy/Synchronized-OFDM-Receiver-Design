@@ -1,0 +1,37 @@
+\section{Receiver Architecture}
+\label{sec:arch}
+
+Each of the nine stages of the brief is a separate function with its own inputs and outputs
+(Table~\ref{tab:chain}), so it can be tested alone.
+
+\begin{table}[htbp]
+  \centering
+  \footnotesize
+  \begin{tabular}{L{0.3cm}L{5.4cm}L{3.7cm}L{4.6cm}}
+    \toprule
+    \# & Module (MATLAB functions) & Inputs & Outputs \\
+    \midrule
+    1 & \path{stf_metric}, \path{detect_packet} & samples, settings & found flag, plateau, $P$, $M$ \\
+    2 & \path{estimate_coarse_cfo}, \path{correct_cfo} & $P$, plateau & coarse CFO, corrected samples \\
+    3 & \path{ltf_timing} & corrected samples, range & found flag, LTF1 start \\
+    4 & \path{estimate_fine_cfo}, \path{correct_cfo} & samples, LTF1 start & residual CFO, samples \\
+    5 & \path{cp_timing} & samples, SIGNAL start & timing offset, symbol start \\
+    6 & \path{ofdm_demod} & samples, start, back-off & FFT outputs $Y_m(k)$ \\
+    7 & \path{estimate_channel} & samples, LTF1 start & $\hat H(k)$, noise variance \\
+    8 & \path{equalize_symbols}, \path{track_pilot_phase} & $Y$, $\hat H$, noise variance &
+      symbols, gain $g$, variance $v$ \\
+    9 & \path{decode_signal}, \path{decode_data} & equalized data, $g$, $v$ & rate, length, payload bits \\
+    \bottomrule
+  \end{tabular}
+  \caption{Receiver stages.}
+  \label{tab:chain}
+\end{table}
+
+The function \path{receiver} calls them in order and returns all intermediate signals. If a stage cannot
+continue it reports a state (\texttt{no\_packet}, \texttt{no\_ltf}, \texttt{bad\_signal},
+\texttt{truncated}, \texttt{bad\_data}) instead of raising an error. Everything after CFO correction is
+shared with the fixed-point receiver. The final settings are chosen in Section~\ref{sec:matrix} (Table~\ref{tab:final}).
+
+We need two CFO stages. The standard allows $\pm20$~ppm at each end, about 233~kHz at
+5.825~GHz~\cite{ieee80211a}. The LTF estimator only covers $\pm156.25$~kHz, so the STF estimator
+($\pm625$~kHz) removes the large part first.

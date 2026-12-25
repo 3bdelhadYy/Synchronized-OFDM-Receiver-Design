@@ -1,0 +1,7 @@
+AGC behaviour checks, seed 3102.
+Zero input: output all zero 1, all finite 1, final gain 50 dB.
+Noise only at -90 dBFS: final gain 50.0 dB, gain change in the last 2000 samples 0.00 dB, output -40.1 dBFS.
+Noise only at -40 dBFS: final gain 27.1 dB, gain change in the last 2000 samples 0.00 dB, output -13.0 dBFS.
+Noise only at -15 dBFS: final gain 2.1 dB, gain change in the last 2000 samples 0.00 dB, output -13.0 dBFS.
+Input at +60 dBFS: final gain -20 dB (limit -20 dB).
+Noise-only buffers of 4000 samples: 500, detections without AGC 0, with AGC 0.

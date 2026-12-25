@@ -1,0 +1,6 @@
+# d8_curve_ncoAmpBits8, git 2eb6d9c (uncommitted: agc/), seed 1800, MATLAB 2025b
+snrDb,packets,per1
+4,600,0.555
+4.5,600,0.343333333333333
+5,600,0.17
+5.5,600,0.0883333333333333

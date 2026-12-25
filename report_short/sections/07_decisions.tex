@@ -1,0 +1,239 @@
+\section{Engineering Decision Matrix}
+\label{sec:matrix}
+
+\subsection{Method}
+
+Criteria, weights and scales were written down before the alternatives were compared; we then only knew
+the unit test results of the first defaults. Each alternative gets a score $s_i$ from 1 to 5 per
+criterion (Table~\ref{tab:scales}) and a total $S=\sum_i w_is_i$, with $\sum_iw_i=1$. An alternative that
+cannot meet a requirement of the brief, or saturates in fixed point, is rejected. Totals closer than 0.25
+are a tie and the cheaper one wins. Each weight is also raised and lowered by half to check the winner.
+All alternatives of one decision see the same packets. Table~\ref{tab:criteria} lists the decisions.
+
+\begin{table}[htbp]
+  \centering
+  \small
+  \setlength{\tabcolsep}{4pt}
+  \begin{tabular}{lL{7.2cm}rrrrr}
+    \toprule
+    Scale & Measured against the best or cheapest & 5 & 4 & 3 & 2 & 1 \\
+    \midrule
+    A & extra failure rate, percentage points & $\le0.5$ & $\le2$ & $\le5$ & $\le20$ & $>20$ \\
+    B & cost ratio (multiplications and stored words) & $\le1.25$ & $\le2$ & $\le3$ & $\le5$ & $>5$ \\
+    C & RMS error ratio & $\le1.1$ & $\le1.5$ & $\le2$ & $\le4$ & $>4$ \\
+    D & SNR loss at 10\,\% PER, dB & $\le0.25$ & $\le0.5$ & $\le1$ & $\le2$ & $>2$ \\
+    \bottomrule
+  \end{tabular}
+  \caption{Scoring scales.}
+  \label{tab:scales}
+\end{table}
+
+\begin{table}[htbp]
+  \centering
+  \footnotesize
+  \setlength{\tabcolsep}{4pt}
+  \begin{tabular}{L{0.5cm}L{4.4cm}L{10.1cm}}
+    \toprule
+    Dec. & Problem: alternatives & Criteria (weight, scale), in the column order of Table~\ref{tab:scores} \\
+    \midrule
+    D1 & STF window $L$: 16, 32, 64, 128 & missed detections at 0, 3, 6, 10 dB (0.35, A); false alarms
+      (0.25, A); coarse CFO RMS at 10 dB (0.25, C); stored words (0.15, B) \\
+    \addlinespace
+    D2 & Threshold 0.2 to 0.6, run 16, 32, 48 & missed detections (0.40, A); false alarms (0.40, A);
+      missed on medium and long at 6, 10 dB (0.20, A) \\
+    \addlinespace
+    D3 & CFO method: coarse, fine, both & RMS error at 10, 20 dB within 100 kHz (0.40, C); range, 5 for
+      $\pm600$ kHz, 3 for $\pm233$, else 1 (0.40); operations (0.20, B) \\
+    \addlinespace
+    D4 & LTF timing: single peak, pair, first path & failures outside~\eqref{eq:timing} in AWGN at 0, 5,
+      10 dB (0.35, A); on short, medium, long at 10, 20 dB (0.45, A); cost (0.20, B) \\
+    \addlinespace
+    D5 & CP timing: off, 1 symbol (first), 8 (multi) & PER flat at 3, 6, 10 dB (0.30, A); multipath at
+      15, 25 dB (0.30, A); start moved by $-3$ to $+3$ (0.20, A); cost, 5 none, 3 one, 2 eight (0.20) \\
+    \addlinespace
+    D6 & Equalizer: ZF, MMSE & SNR at 10\,\% PER (0.50, D); deep fades, 5 bounded $|X|$, 2 unbounded, 1
+      Inf/NaN (0.25); operations per subcarrier (0.25, B) \\
+    \addlinespace
+    D7 & Pilot tracking: on, off & PER of 1500 octets, medium, 20 dB (0.45, A); of 100 octets at 6, 10 dB
+      (0.20, A); EVM at 20 dB, 5 within 0.5 dB, 3 within 3 dB, else 1 (0.15); cost, 5 none, 3 with
+      tracking (0.20) \\
+    \addlinespace
+    D8 & Word lengths: input 6, 8, 10, 12 bits; NCO amplitude 8, 10, 12; CORDIC 8, 12, 16 & SNR loss
+      against floating point (0.45, D); CFO RMS at 20 dB (0.25, C); multiplier bits or CORDIC stages
+      (0.30, B) \\
+    \bottomrule
+  \end{tabular}
+  \caption{Decision problems, alternatives, criteria and weights.}
+  \label{tab:criteria}
+\end{table}
+
+\subsection{Scores and choices}
+
+Table~\ref{tab:scores} gives the first runs, made with the first defaults: measured values with scores in
+brackets. For D2 only some of the 15 settings are shown.
+
+\begingroup
+\footnotesize
+\begin{longtable}{L{2.7cm}rrrrrl}
+  \caption{First results of the eight decisions.}\label{tab:scores}\\
+  \toprule
+  Alternative & Crit. 1 & Crit. 2 & Crit. 3 & Crit. 4 & Total & Rule result \\
+  \midrule
+  \endfirsthead
+  \toprule
+  Alternative & Crit. 1 & Crit. 2 & Crit. 3 & Crit. 4 & Total & Rule result \\
+  \midrule
+  \endhead
+  \bottomrule
+  \endfoot
+  \multicolumn{7}{l}{\textit{D1: missed \%, false alarms \%, CFO RMS Hz, words}} \\
+  $L=16$  & 16.3 (4) & 0.0 (5) & 3267 (3) & 50 (5)  & 4.15 & \\
+  $L=32$  & 15.8 (5) & 0.0 (5) & 2694 (4) & 74 (4)  & 4.60 & picked \\
+  $L=64$  & 18.9 (3) & 0.0 (5) & 2154 (5) & 122 (3) & 4.00 & \\
+  $L=128$ & 24.0 (2) & 0.0 (5) & 2365 (5) & 218 (2) & 3.50 & \\
+  \midrule
+  \multicolumn{7}{l}{\textit{D2 (threshold/run): missed \%, false alarms \%, multipath missed \%}} \\
+  0.2 / 16 & 1.5 (5)  & 0.0 (5) & 0.0 (5)  & -- & 5.00 & picked \\
+  0.2 / 32 & 3.4 (4)  & 0.0 (5) & 0.0 (5)  & -- & 4.60 & \\
+  0.3 / 32 & 18.6 (2) & 0.0 (5) & 0.0 (5)  & -- & 3.80 & first default \\
+  0.6 / 48 & 57.2 (1) & 0.0 (5) & 16.8 (2) & -- & 2.80 & lowest \\
+  \midrule
+  \multicolumn{7}{l}{\textit{D3: RMS Hz, range kHz, multiplications}} \\
+  coarse only      & 1540 (5) & 600 (5) & 7360 (5)  & -- & 5.00 & rejected \\
+  fine only        & 1491 (5) & 150 (1) & 7616 (5)  & -- & 3.40 & rejected \\
+  coarse then fine & 1491 (5) & 600 (5) & 14976 (3) & -- & 4.60 & picked \\
+  \midrule
+  \multicolumn{7}{l}{\textit{D4: AWGN fail \%, multipath fail \%, cost}} \\
+  single peak & 43.0 (1) & 50.1 (1) & 323 (5) & -- & 1.80 & \\
+  pair        & 0.0 (5)  & 0.0 (5)  & 355 (5) & -- & 5.00 & picked (tie) \\
+  first path  & 0.0 (5)  & 0.0 (5)  & 364 (5) & -- & 5.00 & tied \\
+  \midrule
+  \multicolumn{7}{l}{\textit{D5: AWGN PER \%, multipath PER \%, shifted-start PER \%, symbols}} \\
+  off   & 32.4 (5) & 0.0 (5) & 0.01 (5) & 0 (5) & 5.00 & rejected \\
+  first & 32.2 (5) & 0.0 (5) & 0.01 (5) & 1 (3) & 4.60 & picked (tie) \\
+  multi & 32.4 (5) & 0.0 (5) & 0.00 (5) & 8 (2) & 4.40 & tied \\
+  \midrule
+  \multicolumn{7}{l}{\textit{D6: SNR loss dB, largest $|X|$, operations}} \\
+  ZF   & 0.00 (5) & $10^{12}$ (2) & 4.28 (5) & -- & 4.25 & \\
+  MMSE & 0.00 (5) & 9.1 (5)       & 4.33 (5) & -- & 5.00 & picked \\
+  \midrule
+  \multicolumn{7}{l}{\textit{D7: long PER \%, short PER \%, EVM dB, tracking used}} \\
+  tracking on  & 0.0 (5)  & 2.2 (5)  & $-16.6$ (5) & yes (3) & 4.60 & picked \\
+  tracking off & 84.6 (1) & 57.2 (1) & $-5.9$ (1)  & no (5)  & 1.80 & \\
+  \midrule
+  \multicolumn{7}{l}{\textit{D8 (12 Mbit/s): SNR loss dB, CFO RMS Hz (floating point 616), cost}} \\
+  input bits 6   & $-0.02$ (5) & 729 (4) & 36 (5)  & -- & 4.75 & picked (tie) \\
+  input bits 8   & $-0.01$ (5) & 625 (5) & 64 (4)  & -- & 4.70 & tied \\
+  input bits 10  & 0.00 (5)    & 616 (5) & 100 (3) & -- & 4.40 & \\
+  input bits 12  & 0.00 (5)    & 616 (5) & 144 (2) & -- & 4.10 & \\
+  NCO bits 8     & $-0.01$ (5) & 616 (5) & 96 (5)  & -- & 5.00 & picked (tie) \\
+  NCO bits 10    & 0.00 (5)    & 615 (5) & 120 (5) & -- & 5.00 & tied \\
+  NCO bits 12    & 0.00 (5)    & 616 (5) & 144 (4) & -- & 4.70 & \\
+  CORDIC 8       & 0.00 (5)    & 652 (5) & 8 (5)   & -- & 5.00 & picked \\
+  CORDIC 12      & 0.00 (5)    & 616 (5) & 12 (4)  & -- & 4.70 & \\
+  CORDIC 16      & 0.00 (5)    & 616 (5) & 16 (4)  & -- & 4.70 & \\
+\end{longtable}
+\endgroup
+
+No first-run winner changed when a weight was raised or lowered by half.
+
+\textbf{D1, window length.} A longer window averages more noise but shortens the plateau ($145-L$ samples) and needs more storage. The first run picked 32, but no window gave a false
+alarm, so one criterion decided nothing. Because $L$, threshold and run interact, D1 is finally decided
+with D2 in check S2, which gives 64.
+
+\textbf{D2, threshold and run.} Without false alarms the rule just takes the setting that misses least,
+at the edge of the grid: 1.5\,\% against 18.6\,\% for the first default. This is the other reason for S2.
+
+\textbf{D3, CFO method.} The matrix alone would take coarse only, but the brief requires both stages
+(tasks 2 and 4), so both single methods are rejected. In fact coarse only is more accurate at 20 dB
+(521 against 632 Hz; at 10 dB 2115 against 2011 Hz), because it averages many samples of the plateau.
+
+\textbf{D4, LTF timing.} A single peak fails about half the time; pair and first path never failed, so the cheaper pair is taken.
+
+\textbf{D5, CP timing.} ``Off'' is rejected because CP timing is step 5 of the required chain. One and
+eight symbols give the same PER, so the cheaper one wins, although eight find the exact boundary more
+often.
+
+\textbf{D6, equalizer.} The error rates tie, as algebra showed before the run (10\,\% PER at 5.49, 7.18
+and 6.73 dB on flat, medium and long for both). MMSE stays bounded in a deep fade at almost the same
+cost.
+
+\textbf{D7, pilot tracking.} The clearest result: over a 1500-octet packet the residual CFO adds up,
+giving 84.6\,\% PER without tracking and none in 1000 packets with it.
+
+\textbf{D8, word lengths.} Nothing saturated internally. At 12 Mbit/s the losses are a few hundredths of
+a dB, so this run cannot separate the input word lengths; S1 repeats it at a higher rate. NCO amplitude
+8 and CORDIC 8 are the cheapest with a score of 5.
+
+\subsection{Changes and supplementary checks}
+
+We state two changes plainly. First, D8 originally rejected \emph{any} saturation at the nominal level.
+Before any D8 result existed we narrowed it to \emph{internal} signals, because one peak of some 6 Mbit/s
+packets reaches 1.045 of full scale: it clips one input sample for every word length, the packet still
+decodes, and the old rule would have rejected everything. Second, checks S1 to S3 were designed
+\emph{after} we had seen the first results, because some conditions could not separate the alternatives.
+This is weaker than fixing everything beforehand. Each check and its rule was written down before it was
+run, and weights and scales did not change.
+
+\textbf{S1 (D8).} The loss criterion takes the larger loss at 12 and 54 Mbit/s. At 54 Mbit/s, 6, 8, 10
+and 12 input bits lose 0.71, 0.11, $-0.03$ and 0.01 dB, giving totals 3.85, 4.70, 4.40 and 4.10, so 8
+bits win. NCO amplitude and CORDIC stay at 8.
+
+\textbf{S2 (D1 and D2 together).} $L$, threshold and run were varied together with $10^5$ noise records
+and the complete receiver at 6 Mbit/s, 0 to 4 dB, scored with the D2 weights. A false-alarm upper bound
+above $10^{-3}$ per record rejects, and ties go to the lower coarse CFO error (not the cheaper one). In
+Table~\ref{tab:s2}, 64/0.2/16 ties with 32/0.2/32 and wins on CFO error; it had no false alarm.
+
+\begin{table}[htbp]
+  \centering
+  \footnotesize
+  \begin{tabular}{lrrrrrl}
+    \toprule
+    $L$ / thr. / run & Missed (\%) & False alarms & Multipath missed (\%) & CFO RMS (Hz) & Total & \\
+    \midrule
+    32 / 0.2 / 16 & 0.7 & 548 & 0.08 & 5147 & 4.60 & rejected \\
+    64 / 0.2 / 16 & 1.9 & 0 & 0.00 & 4245 & 4.60 & selected \\
+    32 / 0.3 / 16 & 11.4 & 2 & 0.00 & 5358 & 3.80 & \\
+    64 / 0.3 / 16 & 20.4 & 0 & 0.00 & 4468 & 3.80 & \\
+    32 / 0.2 / 32 & 2.5 & 3 & 0.00 & 5147 & 4.60 & tied \\
+    64 / 0.2 / 32 & 4.2 & 0 & 0.00 & 4245 & 4.20 & \\
+    32 / 0.3 / 32 & 20.9 & 0 & 0.00 & 5358 & 3.40 & \\
+    64 / 0.3 / 32 & 25.3 & 0 & 0.00 & 4468 & 3.40 & \\
+    \bottomrule
+  \end{tabular}
+  \caption{Check S2; false alarms out of $10^5$ records.}
+  \label{tab:s2}
+\end{table}
+
+\textbf{S3 (D4).} With the strongest path 4 samples after the first, the tie goes to the other method if
+one has over 2 percentage points more packet errors. With one-symbol CP timing, pair and first path gave the same PER at 54 Mbit/s (48.1, 36.7 and 24.4\,\% at 23, 26 and 35 dB; 68.2, 53.1 and 41.1\,\% with eight symbols) and 3.8 and 4.3\,\% at 12 Mbit/s, 7 dB, so pair stays. The
+first path had only 0.25 of the strongest power, below the ratio 0.3, so first path could not find it.
+Both time on the strong path, which leaves an error floor. We did not try lower ratios.
+
+\textbf{S4.} The word lengths had been varied one at a time, so we ran 8/8/8 together: the losses are
+0.03 and 0.02 dB (12 Mbit/s, flat and medium) and 0.09 and 0.07 dB (54 Mbit/s), within the 0.5 dB limit
+set for keeping 8 input bits.
+
+Table~\ref{tab:final} gives the final choices, used for all final BER curves.
+
+\begin{table}[htbp]
+  \centering
+  \footnotesize
+  \setlength{\tabcolsep}{4pt}
+  \begin{tabular}{L{1.0cm}L{4.6cm}L{2.1cm}L{2.0cm}L{4.4cm}}
+    \toprule
+    Dec. & Setting & First default & Final & Reason \\
+    \midrule
+    D1, D2 & window, threshold, run & 64, 0.3, 32 & 64, 0.2, 16 & S2, tie broken by CFO error \\
+    D3 & CFO method & coarse, fine & coarse, fine & required by the brief \\
+    D4 & LTF method & first path & pair & tie, cheaper \\
+    D5 & CP mode & multi & first & tie, cheaper \\
+    D6 & equalizer & MMSE & MMSE & bounded output \\
+    D7 & pilot tracking & on & on & needed for long packets \\
+    D8 & input bits & 12 & 8 & S1 and S4 \\
+    D8 & NCO amplitude, CORDIC & 12, 16 & 8, 8 & D8 and S1 \\
+    \bottomrule
+  \end{tabular}
+  \caption{Final selections.}
+  \label{tab:final}
+\end{table}

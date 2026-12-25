@@ -1,0 +1,99 @@
+\chapter{Channel Estimation, Equalization and Decoding}
+\label{ch:data}
+
+\section{Channel estimate and noise variance}
+
+Both long symbols are transformed with the same back-off $b$ as the data, giving $Y_1(k)$ and
+$Y_2(k)$. Because $L_k = \pm1$ on the active subcarriers, the least-squares estimate averaged over
+the two is
+\begin{equation}
+  \hat H(k) = \frac{Y_1(k) + Y_2(k)}{2\, L_k}, \qquad k \in \mathcal{A},
+\end{equation}
+and zero elsewhere. It contains the phase slope $e^{-j2\pi kb/64}$ of~\eqref{eq:freqmodel}, so the
+slope cancels when the data is equalized. If $\sigma_F^2 = 64\sigma^2$ is the noise variance of one
+FFT output, the error variance of $\hat H(k)$ is $\sigma_F^2/2$. The signal is the same in $Y_1$ and
+$Y_2$, so their difference contains only noise with variance $2\sigma_F^2$, and
+\begin{equation}
+  \hat\sigma_F^2 = \frac{1}{52} \sum_{k \in \mathcal{A}} \frac{|Y_1(k) - Y_2(k)|^2}{2}.
+\end{equation}
+Any CFO left after correction also makes $Y_1$ and $Y_2$ differ and increases this value.
+
+\section{Equalization}
+
+The equalizer output is written in one form for both methods, $X(k) = g(k)\, S(k) + e(k)$, where
+$S$ is the sent symbol with unit average energy and $e$ has variance $v(k)$.
+\begin{align}
+  \text{ZF:}\quad   & X = \frac{Y}{\hat H}, & g &= 1, & v &= \frac{\sigma_F^2}{|\hat H|^2}, \\
+  \text{MMSE:}\quad & X = \frac{\hat H^*\, Y}{|\hat H|^2 + \sigma_F^2}, &
+  g &= \frac{|\hat H|^2}{|\hat H|^2 + \sigma_F^2}, & v &= g\,(1-g).
+\end{align}
+A subcarrier with $\hat H = 0$ gives $X = 0$, $g = 1$, $v = \infty$, so it carries no information.
+
+\paragraph{ZF and MMSE give the same decisions here.} The demapper removes the gain by using
+$z = X/g$ with variance $\tilde v = v/g^2$. For MMSE this gives $z = Y/\hat H$ and
+$\tilde v = (1-g)/g = \sigma_F^2/|\hat H|^2$, which are exactly the ZF values. The pilot weights of
+the next section also lead to the same phase for both. So, apart from rounding, the two equalizers
+produce identical log-likelihood ratios, identical decoded bits and identical error vector magnitude
+in our receiver. They differ only in the values of $X$ before the gain is removed: MMSE keeps them
+small on a weak subcarrier, ZF makes them large. This would matter for a fixed-point equalizer or a
+demapper that ignores $g$, neither of which we have.
+
+\section{Pilot phase tracking}
+
+For data symbol $m$ the common phase is estimated from the four pilots,
+\begin{equation}
+  \hat\phi_m = \arg \sum_{k \in \mathcal{P}} \frac{g(k)}{v(k)}\, X_m(k)\, \big(p_m\, P_k\big)^*,
+  \qquad X_m(k) \leftarrow X_m(k)\, e^{-j\hat\phi_m},
+\end{equation}
+where $P_k$ is the pilot value and $p_m$ its polarity. The weight $g/v$ is proportional to
+$|\hat H|^2$ for ZF, so strong pilots count more. SIGNAL is corrected in the same way with $p_0$.
+Tracking can be switched off.
+
+\section{Soft demapping}
+
+For each data subcarrier and each bit position $i$ the max-log likelihood ratio is
+\begin{equation}
+  \Lambda_i = \frac{1}{\tilde v}\left(
+     \min_{s \in \mathcal{S}_i^{1}} |z - s|^2 - \min_{s \in \mathcal{S}_i^{0}} |z - s|^2 \right),
+\end{equation}
+where $\mathcal{S}_i^{b}$ is the set of constellation points whose bit $i$ equals $b$. A positive
+value means bit 0, which is the convention of MATLAB's \texttt{vitdec} with unquantized inputs. The
+constellations are Gray coded separately on the two axes, so the minimum is searched on the real and
+imaginary parts separately. For BPSK the formula reduces to $\Lambda = -4\,\mathrm{Re}(z)/\tilde v$.
+
+\section{Deinterleaving and decoding}
+\label{sec:decode}
+
+The LLRs are deinterleaved with the inverse of the permutation in Chapter~\ref{ch:system}, and a
+zero (no information) is inserted wherever a bit was punctured. Decoding uses the Viterbi
+algorithm~\cite{viterbi1967} with traceback length up to 96 (compared with maximum likelihood in
+Section~\ref{sec:wrongtests}).
+
+\paragraph{SIGNAL.} The 24 bits are decoded as a terminated code. The field is accepted if the RATE
+bits are one of the eight valid patterns, the parity is even and the length is at least one. A
+terminated decoder forces the tail to zero, so the tail cannot be used as a check, and the reserved
+bit is not checked. One parity bit cannot detect every error.
+
+\paragraph{DATA, up to the tail.} The pad bits after the tail are scrambled and non-zero, so the
+trellis does not end in state zero at the end of the last symbol. It does end in state zero right
+after the tail. We therefore decode only the first $16 + 8\ell + 6$ bits, as a terminated trellis,
+and ignore the pad bits. The six tail bits were set to zero \emph{after} scrambling, so after
+descrambling they are not zero and must not be tested.
+
+\paragraph{Recovering the scrambler seed.} The first seven SERVICE bits are zero before scrambling,
+so the first seven decoded bits are the scrambler output itself. After seven steps the register holds
+exactly these bits (newest first). Running the register backwards seven steps gives the seed, and the
+same scrambler then descrambles the whole block. An all-zero state cannot occur with a valid seed and
+is reported as \texttt{bad\_data}.
+
+\section{Figures of merit}
+
+A packet is \emph{lost} if the receiver does not finish with \texttt{ok} or decodes the wrong rate or
+length. The bit error rate (BER) is computed over the PSDU bits of received packets only. The packet
+error rate (PER) counts a lost packet and a packet with at least one wrong bit. The error vector
+magnitude is
+\begin{equation}
+  \mathrm{EVM} = 10\log_{10} \left( \operatorname{mean}
+     \left| \frac{X_m(k)}{g(k)} - S_m(k) \right|^2 \right)
+\end{equation}
+over all data subcarriers and symbols.

@@ -1,0 +1,146 @@
+\chapter{System Tests}
+\label{ch:system-tests}
+
+\section{Test files}
+
+All system tests pass in full mode (Table~\ref{tab:sysfiles}).
+
+\begin{table}[htbp]
+  \centering
+  \small
+  \setlength{\tabcolsep}{4pt}
+  \begin{tabular}{lrr}
+    \toprule
+    Test file & Tests & Passed \\
+    \midrule
+    \path{test_agc_receiver} & 3 & 3 \\
+    \path{test_ber_sweep} & 6 & 6 \\
+    \path{test_fixed_receiver} & 11 & 11 \\
+    \path{test_simulate_link} & 4 & 4 \\
+    \path{test_system_failures} & 1 & 1 \\
+    \path{test_system_multipath} & 5 & 5 \\
+    \path{test_system_required} & 7 & 7 \\
+    \midrule
+    Total & 37 & 37 \\
+    \bottomrule
+  \end{tabular}
+  \caption{System tests. Full mode (\path{results/tests/system_full.txt}).}
+  \label{tab:sysfiles}
+\end{table}
+
+\section{Required conditions}
+
+Table~\ref{tab:sysplan} gives the settings and the expected behaviour, fixed before running. Unless
+stated otherwise the channel is flat, the PSDU is 100 octets and all eight rates are run.
+
+\begin{longtable}{L{3.0cm}L{5.6cm}L{5.8cm}}
+  \caption{Required system tests: conditions and expected behaviour.}\label{tab:sysplan}\\
+  \toprule
+  Condition & Impairments & Expected \\
+  \midrule
+  \endfirsthead
+  \toprule
+  Condition & Impairments & Expected \\
+  \midrule
+  \endhead
+  \bottomrule
+  \endfoot
+  1 Ideal & none & no bit errors, exact timing, CFO error below 1 Hz \\
+  2 AWGN & 25 dB; 40 packets per rate (200 in full mode) & at least 95\,\% of packets error-free
+    per rate \\
+  3 Timing offset & 0, 1, 37, 500 samples before the packet & as condition 1 \\
+  4 CFO & 0, $\pm50$, $\pm200$, $\pm500$ kHz & as condition 1 \\
+  5 Timing and CFO & (1, 50 kHz), (37, $-200$), (500, 500), (1, $-500$) & as condition 1 \\
+  6 AWGN, timing, CFO & 25 dB; offsets 1, 37, 500; CFO $\pm50$, $\pm200$, $\pm500$ kHz &
+    as condition 2 \\
+  7 Near the coarse limit & $\pm600$, $\pm620$ kHz; $\pm640$, $\pm700$ kHz; 615 kHz at 20 dB &
+    600 and 620 decode; 640 and 700 are lost, with a coarse estimate within 1 kHz of 1.25 MHz off;
+    the failure rate at 615 kHz is only reported \\
+\end{longtable}
+
+Table~\ref{tab:sysres} gives the measured values.
+
+\begin{table}[htbp]
+  \centering
+  \small
+  \setlength{\tabcolsep}{4pt}
+  \begin{tabular}{lrL{2.8cm}rrrr}
+    \toprule
+    Condition & Packets & States & CFO (Hz) & Timing & Bit err. & EVM (dB) \\
+    \midrule
+    1 Ideal & 8 & ok 8 & $<0.001$ & 0 & 0 & $<-270$ \\
+    2 AWGN 25 dB & 1600 & ok 1600 & 1432 & 0 & 0 & -21.3 \\
+    3 Timing offset & 32 & ok 32 & $<0.001$ & 0 & 0 & $<-270$ \\
+    4 CFO & 56 & ok 56 & $<0.001$ & 0 & 0 & $<-270$ \\
+    5 Timing + CFO & 32 & ok 32 & $<0.001$ & 0 & 0 & $<-270$ \\
+    6 AWGN + timing + CFO & 1600 & ok 1600 & 1289 & 0 & 0 & -21.5 \\
+    7 Near limit & 65 & ok 33, no\_ltf 32 & 654 & 15 & 0 & -19.0 \\
+    \bottomrule
+  \end{tabular}
+  \caption{Required system tests in full mode: largest CFO and timing error, total bit errors, worst EVM (\path{results/tests/system_full.txt}).}
+  \label{tab:sysres}
+\end{table}
+
+All seven conditions behaved as expected. In conditions 2 and 6 all 1600 packets were error-free; their
+largest CFO errors (1.4 and 1.3~kHz) are under 0.5\,\% of the subcarrier spacing. In condition 7 the
+600 and 620~kHz packets decode, all 640 and 700~kHz packets end as \texttt{no\_ltf} (which is where the
+32 lost states and the 15-sample timing errors come from), and at 615~kHz and 20~dB none of 200 packets
+failed. The very low EVM values in the noiseless conditions are rounding noise.
+
+\section{Multipath}
+
+Expected: without noise, \texttt{short}, \texttt{medium} and \texttt{long} decode at every rate, in
+all three CP modes for \texttt{short} and \texttt{medium}; \texttt{medium} at 30~dB and 12~Mbit/s
+gives at least 95\,\% error-free packets; \texttt{beyond\_cp} has an EVM at least 10~dB worse than
+\texttt{long}; pilot tracking is not worse than no tracking on long packets.
+
+Table~\ref{tab:sysmp} shows that all of these hold.
+
+\begin{table}[htbp]
+  \centering
+  \small
+  \setlength{\tabcolsep}{4pt}
+  \begin{tabular}{L{7.0cm}L{7.4cm}}
+    \toprule
+    Case & Result \\
+    \midrule
+    \texttt{short}, \texttt{medium}, \texttt{long}, no noise, all rates & 24 of 24 decoded without bit errors \\
+    \texttt{medium}, 30 dB, 12 Mbit/s & 200 of 200 error-free \\
+    \texttt{beyond\_cp} against \texttt{long}, no noise & EVM $-9.0$ dB against numerical noise \\
+    CP modes off, first, multi on \texttt{short} and \texttt{medium} & 48 of 48 decoded without bit errors \\
+    1500 octets, \texttt{medium}, 20 dB, 20 packets & 0 bit errors with pilot tracking, 55286 without \\
+    \bottomrule
+  \end{tabular}
+  \caption{Multipath system tests (\path{results/tests/system_full.txt}).}
+  \label{tab:sysmp}
+\end{table}
+
+\section{Failure inputs}
+
+Every input below must be rejected with a suitable state, without an error and without NaN values
+(Table~\ref{tab:failures}).
+
+\begin{table}[htbp]
+  \centering
+  \small
+  \begin{tabular}{ll}
+    \toprule
+    Input & Accepted state \\
+    \midrule
+    noise only, empty buffer, all zeros & \texttt{no\_packet} \\
+    constant & \texttt{no\_packet}, \texttt{no\_ltf} or \texttt{bad\_signal} \\
+    packet cut after 90 samples (inside STF) & \texttt{no\_packet} \\
+    packet cut after 120 samples (inside STF) & \texttt{no\_ltf} \\
+    cut after 200 samples (inside LTF) & \texttt{no\_packet} or \texttt{no\_ltf} \\
+    cut inside SIGNAL & \texttt{bad\_signal} or \texttt{truncated} \\
+    valid SIGNAL, DATA cut & \texttt{truncated} \\
+    \bottomrule
+  \end{tabular}
+  \caption{Failure inputs and the states the test accepts.}
+  \label{tab:failures}
+\end{table}
+
+All inputs were rejected with one of the accepted states: noise, empty and all-zero buffers as
+\texttt{no\_packet}, the constant as \texttt{no\_ltf}, the 90-sample cut as \texttt{no\_packet}, the
+120- and 200-sample cuts as \texttt{no\_ltf}, the cut SIGNAL as \texttt{bad\_signal} and the cut DATA as
+\texttt{truncated}.

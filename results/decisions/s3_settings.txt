@@ -1,0 +1,61 @@
+s3
+MATLAB 2025b
+git ff92dee (uncommitted: agc/)
+{
+  "methods": [
+    "pair",
+    "firstpath"
+  ],
+  "cpModes": [
+    "multi",
+    "first"
+  ],
+  "mbps": [
+    12,
+    12,
+    12,
+    54,
+    54,
+    54
+  ],
+  "snr": [
+    7,
+    10,
+    25,
+    23,
+    26,
+    35
+  ],
+  "nPackets": 1000,
+  "octets": 100,
+  "cfoMaxHz": 200000,
+  "tapDelays": [
+    0,
+    4,
+    8
+  ],
+  "tapAbs": [
+    0.42678959977631992,
+    0.85357919955263983,
+    0.29875271984342389
+  ],
+  "tapPhase": [
+    0,
+    0.8,
+    -1.1
+  ],
+  "seed": 2600,
+  "cfg": {
+    "stfL": 64,
+    "stfThreshold": 0.3,
+    "stfMinRun": 32,
+    "ltfMethod": "firstpath",
+    "ltfThreshold": 0.2,
+    "ltfPathRatio": 0.3,
+    "cpSearch": 4,
+    "backoff": 1,
+    "equalizer": "mmse",
+    "pilotTracking": true,
+    "cpMode": "multi"
+  }
+}

@@ -1,0 +1,8 @@
+# d3_sensitivity, git 2eb6d9c (uncommitted: agc/), seed 1300, MATLAB 2025b
+decision,criterion,weightFactor,winner,total,changes,winnerWithoutRejection,changesWithoutRejection
+D3,rmsHz,0.5,coarse then fine,4.46666666666667,0,coarse only,0
+D3,rmsHz,1.5,coarse then fine,4.73333333333333,0,coarse only,0
+D3,capturedHz,0.5,coarse then fine,4.46666666666667,0,coarse only,0
+D3,capturedHz,1.5,coarse then fine,4.73333333333333,0,coarse only,0
+D3,costMults,0.5,coarse then fine,4.8,0,coarse only,0
+D3,costMults,1.5,coarse then fine,4.4,0,coarse only,0

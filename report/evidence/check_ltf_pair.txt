@@ -1,0 +1,4 @@
+offset -64: rho 0.286, pair sum 1.286
+offset +0: rho 1.000, pair sum 2.000
+offset +64: rho 1.000, pair sum 1.012
+largest rho within 15 samples of LTF1: 0.037

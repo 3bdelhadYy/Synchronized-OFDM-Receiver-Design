@@ -1,0 +1,15 @@
+Fast scaled-integer blocks against the fi reference, seed 2400.
+Input bits 6, 12, 16 (CORDIC 8, 16, 20; NCO phase 16, 24, 20; amplitude 8, 12, 14).
+Inputs: random, saturating, random signs at full scale, all -FS, packet, zero.
+
+block                  values   mismatches
+quantize_input           5778            0
+lag_corr                13014            0
+block_norm              13014            0
+detect                   4338            0
+cordic_angle              324            0
+nco_word                  324            0
+nco_rotate               5778            0
+ltf_rho                   720            0
+cp_metric                  72            0
+total                   43362            0

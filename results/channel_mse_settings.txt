@@ -1,0 +1,8 @@
+channel_mse
+MATLAB 2025b
+git a71e13c
+{
+  "packets": 2000,
+  "seed": 6101,
+  "channel": "medium"
+}

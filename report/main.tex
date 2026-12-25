@@ -1,0 +1,87 @@
+% CIE 478 final project report. Compile with pdfLaTeX (Overleaf), then BibTeX.
+% Upload the whole report/ folder to Overleaf, see README.txt.
+\documentclass[11pt,a4paper]{report}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{longtable}
+\usepackage{url}
+\usepackage{listings}
+\usepackage[hidelinks]{hyperref}
+
+% Ragged paragraph column for wide tables.
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+
+\setlength{\parskip}{0.4em}
+\setlength{\parindent}{0pt}
+\emergencystretch=2em
+
+\lstset{language=Matlab, basicstyle=\ttfamily\scriptsize, columns=fullflexible, keepspaces=true,
+  breaklines=true, frame=tb, showstringspaces=false}
+
+\begin{document}
+
+\begin{titlepage}
+  \centering
+  \vspace*{3cm}
+  {\large CIE 478: Advanced Wireless Communication Systems\par}
+  {\large Fall 2026\par}
+  \vspace{2cm}
+  {\LARGE\bfseries Synchronized OFDM Receiver Design\par}
+  \vspace{0.5cm}
+  {\large Algorithms, Verification, and Fixed-Point Implementation\par}
+  \vspace{3cm}
+  \begin{tabular}{c}
+    Abdelhady Mohamed \\
+    Youssef Allam \\
+    Aml Tarek \\
+  \end{tabular}
+  \vfill
+  {\large Project report\par}
+\end{titlepage}
+
+\pagenumbering{roman}
+\chapter*{Abstract}
+We designed and tested a synchronized receiver for the OFDM physical layer of IEEE 802.11a in MATLAB.
+It detects a packet from the short training field, corrects the carrier frequency offset in two stages,
+finds the timing from the long training field and the cyclic prefix, estimates and equalizes the
+channel and decodes with the Viterbi algorithm, for all eight data rates. All 119 unit tests and 37
+system tests pass. With 1000-octet packets, a packet error rate of 10\,\% needs an SNR of 3.5~dB at
+6~Mbit/s and 19.9~dB at 54~Mbit/s on a flat channel. A fixed-point version of the synchronizer with
+8-bit input loses at most 0.09~dB, and an automatic gain control lets the receiver work from $-70$ to
+$+10$~dBFS with a 10-bit converter. Most of the gap to ideal decoding comes from the channel estimate and the pilot phase
+tracking.
+\clearpage
+\tableofcontents
+\clearpage
+\pagenumbering{arabic}
+
+\input{sections/01_introduction}
+\input{sections/02_system_model}
+\input{sections/03_architecture}
+\input{sections/04_synchronization}
+\input{sections/05_data_recovery}
+\input{sections/06_test_method}
+\input{sections/07_unit_results}
+\input{sections/08_system_tests}
+\input{sections/09_ber}
+\input{sections/10_fixed_point}
+\input{sections/11_decision_matrix}
+\input{sections/12_agc}
+\input{sections/13_gui}
+\input{sections/14_limitations}
+\input{sections/15_conclusion}
+
+\appendix
+\input{sections/a_source_code}
+
+\bibliographystyle{plain}
+\bibliography{references}
+
+\end{document}

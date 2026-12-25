@@ -1,0 +1,57 @@
+s2
+MATLAB 2025b
+git ff92dee (uncommitted: agc/)
+{
+  "L": [
+    32,
+    64
+  ],
+  "threshold": [
+    0.2,
+    0.3
+  ],
+  "minRun": [
+    16,
+    32
+  ],
+  "channel": [
+    "flat",
+    "flat",
+    "flat",
+    "medium"
+  ],
+  "snr": [
+    0,
+    3,
+    6,
+    6
+  ],
+  "nPackets": 5000,
+  "nNoise": 100000,
+  "noiseLen": 2000,
+  "octets": 100,
+  "cfoMaxHz": 200000,
+  "perSnr": [
+    0,
+    1,
+    2,
+    3,
+    4
+  ],
+  "nPer": 1000,
+  "perMbps": 6,
+  "seed": 2000,
+  "cfg": {
+    "stfL": 64,
+    "stfThreshold": 0.3,
+    "stfMinRun": 32,
+    "ltfMethod": "firstpath",
+    "ltfThreshold": 0.2,
+    "ltfPathRatio": 0.3,
+    "cpSearch": 4,
+    "backoff": 1,
+    "equalizer": "mmse",
+    "pilotTracking": true,
+    "cpMode": "multi"
+  }
+}

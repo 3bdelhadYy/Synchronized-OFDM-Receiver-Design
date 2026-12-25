@@ -1,0 +1,11 @@
+# s4_curve_m54_medium_b10a8c8, git b5fba1e (uncommitted: config/rx_config.m fixed/fixed_config.m), seed 2700, MATLAB 2025b
+snrDb,packets,per1
+20,600,0.17
+20.5,600,0.0983333333333333
+21,600,0.0433333333333333
+21.5,600,0.025
+22,600,0.0116666666666667
+22.5,600,0
+23,600,0
+23.5,600,0
+24,600,0

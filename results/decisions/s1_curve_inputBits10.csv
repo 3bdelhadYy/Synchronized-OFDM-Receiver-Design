@@ -1,0 +1,5 @@
+# s1_curve_inputBits10, git ff92dee (uncommitted: agc/), seed 1900, MATLAB 2025b
+snrDb,packets,per1
+18,600,0.198333333333333
+18.5,600,0.1
+19,600,0.0466666666666667

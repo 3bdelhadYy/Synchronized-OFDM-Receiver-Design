@@ -1,0 +1,15 @@
+# s3_timing_histogram, git ff92dee (uncommitted: agc/), seed 2600, MATLAB 2025b
+method,mbps,snrDb,errorSamples,count
+pair,12,7,4,1000
+firstpath,12,7,0,5
+firstpath,12,7,4,995
+pair,12,10,4,1000
+firstpath,12,10,4,1000
+pair,12,25,4,1000
+firstpath,12,25,4,1000
+pair,54,23,4,1000
+firstpath,54,23,4,1000
+pair,54,26,4,1000
+firstpath,54,26,4,1000
+pair,54,35,4,1000
+firstpath,54,35,4,1000

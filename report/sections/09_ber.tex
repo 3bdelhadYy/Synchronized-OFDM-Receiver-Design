@@ -1,0 +1,242 @@
+\chapter{BER Versus SNR}
+\label{ch:ber}
+
+\section{Simulation conditions}
+
+The method is described in Chapter~\ref{ch:testmethod} and the SNR in Chapter~\ref{ch:system}. The
+settings are those of \path{experiments/exp_ber.m}. Each
+point runs the complete receiver, including detection and synchronization, so lost packets appear at
+low SNR. BER counts received packets only and PER includes lost ones; both must be read together. 
+
+The settings are recorded in Table~\ref{tab:berset}.
+
+\begin{table}[htbp]
+  \centering
+  \small
+  \begin{tabular}{ll}
+    \toprule
+    Setting & Value \\
+    \midrule
+    Rates & all eight on the flat channel; 12, 24, 54 Mbit/s also on \texttt{medium} \\
+    PSDU length & 1000 octets \\
+        CFO and timing offset & random per packet: within $\pm200$ kHz, 50 to 300 samples \\
+    Stopping rule & 100 packet errors or 500 packets, batches of 100 \\
+    SNR grid and seed & 1 dB steps; seed 4100 \\
+    Receiver settings & final settings of Table~\ref{tab:defaults} \\
+    \bottomrule
+  \end{tabular}
+  \caption{BER simulation settings.}
+  \label{tab:berset}
+\end{table}
+
+\section{Results}
+
+Figures~\ref{fig:berflat} to~\ref{fig:bermp} show the curves and Table~\ref{tab:snrper} the SNR each
+rate needs.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.95\linewidth]{figures/ber_flat.pdf}
+  \caption{BER on the flat channel, with uncoded theory of the same modulation. Triangles are upper bounds where no error was seen.}
+  \label{fig:berflat}
+\end{figure}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.95\linewidth]{figures/per_flat.pdf}
+  \caption{PER on the flat channel.}
+  \label{fig:perflat}
+\end{figure}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.8\linewidth]{figures/ber_multipath.pdf}
+  \caption{BER at 12, 24 and 54 Mbit/s on \texttt{medium}.}
+  \label{fig:bermp}
+\end{figure}
+
+\begin{table}[htbp]
+  \centering
+  \small
+  \setlength{\tabcolsep}{4pt}
+  \begin{tabular}{rlrr}
+    \toprule
+    Mbit/s & Mode & Flat (dB) & \texttt{medium} (dB) \\
+    \midrule
+    6 & BPSK 1/2 & 3.5 & -- \\
+    9 & BPSK 3/4 & 4.4 & -- \\
+    12 & QPSK 1/2 & 6.7 & 8.3 \\
+    18 & QPSK 3/4 & 8.7 & -- \\
+    24 & 16-QAM 1/2 & 11.4 & 13.2 \\
+    36 & 16-QAM 3/4 & 14.6 & -- \\
+    48 & 64-QAM 2/3 & 18.4 & -- \\
+    54 & 64-QAM 3/4 & 19.9 & 21.9 \\
+    \bottomrule
+  \end{tabular}
+  \caption{SNR at a packet error rate of 10\,\%, 1000-octet packets (\path{report/evidence/snr_at_per.txt}).}
+  \label{tab:snrper}
+\end{table}
+
+\section{Discussion}
+
+\paragraph{Order of the rates.} A higher rate needs more SNR, in the expected order, from 3.5~dB at
+6~Mbit/s to 19.9~dB at 54~Mbit/s. Going from the lower to the higher code rate of one modulation costs
+between 0.9~dB (BPSK) and 3.2~dB (16-QAM). The coded curves cross the uncoded theory: at very low SNR
+the decoder makes more errors than no coding, above the crossing it gains several dB.
+
+\paragraph{Multipath.} On \texttt{medium} the same packet error rate needs 1.6 to 2.0~dB more than on
+the flat channel, because some subcarriers are faded.
+
+\paragraph{Lost packets.} Packets are lost (not detected or not decoded at all) only at the lowest points
+of the 6, 9, 12 Mbit/s curves; everywhere else the packet errors are bit errors in received packets.
+
+\paragraph{Zero errors.} Where 500 packets (4\,000\,000 bits) gave no error we report the bound, BER
+below $7.5\cdot10^{-7}$ and PER below 0.6\,\%. Bit errors come in bursts, so the packet bound is the one
+to trust.
+
+\section{Distance to textbook soft decoding}
+
+The curves are several dB worse than an ideal receiver. To find out where this comes from, we added the
+receiver's imperfections one at a time at 12~Mbit/s on a flat channel without CFO
+(\path{report/evidence/check_snr_gap.m}). Table~\ref{tab:gap} gives the SNR per active subcarrier
+($E_s/N_0$, 0.9~dB above our SNR) at 10\,\% packet errors.
+
+\begin{table}[htbp]
+  \centering
+  \small
+  \setlength{\tabcolsep}{4pt}
+  \begin{tabular}{lr}
+    \toprule
+    Receiver & $E_s/N_0$ at PER 10\,\% (dB) \\
+    \midrule
+    ideal channel knowledge, decoder only & 3.5 \\
+    channel estimate from two LTF symbols & 5.0 \\
+    perfect timing and CFO, pilot tracking off & 5.1 \\
+    perfect timing and CFO, pilot tracking on & 7.5 \\
+    full receiver & 7.4 \\
+    \bottomrule
+  \end{tabular}
+  \caption{Where the loss comes from, 150 packets per point (\path{report/evidence/check_snr_gap.txt}).}
+  \label{tab:gap}
+\end{table}
+
+The decoder alone agrees with theory: a union bound over the code's distance spectrum gives 50\,\% and
+3\,\% packet errors at 3 and 4~dB, against 38\,\% and 2.7\,\% measured. The channel estimate from only
+two LTF symbols costs about 1.5~dB. Pilot phase tracking then costs about 2.4~dB more, because the phase
+of each symbol is estimated from four noisy pilots. Synchronization itself adds almost nothing.
+
+Tracking is still necessary. These runs had no CFO; with a real CFO the residual left after correction
+keeps rotating the symbols, and without tracking 85\,\% of long packets fail (decision D7). A possible
+improvement, which we did not implement, is to smooth the phase over several symbols instead of
+estimating each symbol on its own.
+
+\section{All points}
+
+Table~\ref{tab:berpoints} lists every point.
+
+\begingroup
+\footnotesize
+\setlength{\tabcolsep}{3.5pt}
+\begin{longtable}{rlrrrrrrrr}
+  \caption{Bits and errors at every SNR point (\path{results/ber.csv}). Where no error was seen only the
+  upper bound is given.}\label{tab:berpoints}\\
+  \toprule
+  Mbit/s & Channel & SNR & Packets & Lost & Bits & Errors & BER & 95\,\% UB & PER (\%) \\
+  \midrule
+  \endfirsthead
+  \toprule
+  Mbit/s & Channel & SNR & Packets & Lost & Bits & Errors & BER & 95\,\% UB & PER (\%) \\
+  \midrule
+  \endhead
+  \bottomrule
+  \endfoot
+  6 & flat & 0 & 200 & 26 & 1392000 & 160326 & $1.2\cdot10^{-1}$ & $1.2\cdot10^{-1}$ & 100.0 \\
+  6 & flat & 1 & 200 & 9 & 1528000 & 40777 & $2.7\cdot10^{-2}$ & $2.7\cdot10^{-2}$ & 100.0 \\
+  6 & flat & 2 & 200 & 1 & 1592000 & 5161 & $3.2\cdot10^{-3}$ & $3.3\cdot10^{-3}$ & 75.0 \\
+  6 & flat & 3 & 500 & 1 & 3992000 & 1304 & $3.3\cdot10^{-4}$ & $3.4\cdot10^{-4}$ & 25.0 \\
+  6 & flat & 4 & 500 & 0 & 4000000 & 139 & $3.5\cdot10^{-5}$ & $4.0\cdot10^{-5}$ & 4.2 \\
+  6 & flat & 5 & 500 & 0 & 4000000 & 12 & $3.0\cdot10^{-6}$ & $4.9\cdot10^{-6}$ & 0.4 \\
+  6 & flat & 6 & 500 & 0 & 4000000 & 0 & -- & $7.5\cdot10^{-7}$ & 0.0 \\
+  9 & flat & 1 & 200 & 7 & 1544000 & 425641 & $2.8\cdot10^{-1}$ & $2.8\cdot10^{-1}$ & 100.0 \\
+  9 & flat & 2 & 100 & 0 & 800000 & 74813 & $9.4\cdot10^{-2}$ & $9.4\cdot10^{-2}$ & 100.0 \\
+  9 & flat & 3 & 200 & 0 & 1600000 & 11073 & $6.9\cdot10^{-3}$ & $7.0\cdot10^{-3}$ & 89.0 \\
+  9 & flat & 4 & 500 & 0 & 4000000 & 2370 & $5.9\cdot10^{-4}$ & $6.1\cdot10^{-4}$ & 25.8 \\
+  9 & flat & 5 & 500 & 0 & 4000000 & 113 & $2.8\cdot10^{-5}$ & $3.3\cdot10^{-5}$ & 2.8 \\
+  9 & flat & 6 & 500 & 0 & 4000000 & 0 & -- & $7.5\cdot10^{-7}$ & 0.0 \\
+  12 & flat & 2 & 100 & 0 & 800000 & 149037 & $1.9\cdot10^{-1}$ & $1.9\cdot10^{-1}$ & 100.0 \\
+  12 & flat & 3 & 200 & 1 & 1592000 & 116000 & $7.3\cdot10^{-2}$ & $7.3\cdot10^{-2}$ & 100.0 \\
+  12 & flat & 4 & 100 & 0 & 800000 & 12654 & $1.6\cdot10^{-2}$ & $1.6\cdot10^{-2}$ & 100.0 \\
+  12 & flat & 5 & 200 & 0 & 1600000 & 9030 & $5.6\cdot10^{-3}$ & $5.7\cdot10^{-3}$ & 74.5 \\
+  12 & flat & 6 & 400 & 0 & 3200000 & 5816 & $1.8\cdot10^{-3}$ & $1.9\cdot10^{-3}$ & 28.5 \\
+  12 & flat & 7 & 500 & 0 & 4000000 & 512 & $1.3\cdot10^{-4}$ & $1.4\cdot10^{-4}$ & 6.6 \\
+  12 & flat & 8 & 500 & 0 & 4000000 & 4 & $1.0\cdot10^{-6}$ & $2.3\cdot10^{-6}$ & 0.2 \\
+  12 & flat & 9 & 500 & 0 & 4000000 & 0 & -- & $7.5\cdot10^{-7}$ & 0.0 \\
+  18 & flat & 5 & 100 & 0 & 800000 & 106046 & $1.3\cdot10^{-1}$ & $1.3\cdot10^{-1}$ & 100.0 \\
+  18 & flat & 6 & 100 & 0 & 800000 & 26244 & $3.3\cdot10^{-2}$ & $3.3\cdot10^{-2}$ & 100.0 \\
+  18 & flat & 7 & 200 & 0 & 1600000 & 12898 & $8.1\cdot10^{-3}$ & $8.2\cdot10^{-3}$ & 80.0 \\
+  18 & flat & 8 & 500 & 0 & 4000000 & 3464 & $8.7\cdot10^{-4}$ & $8.9\cdot10^{-4}$ & 24.4 \\
+  18 & flat & 9 & 500 & 0 & 4000000 & 563 & $1.4\cdot10^{-4}$ & $1.5\cdot10^{-4}$ & 6.8 \\
+  18 & flat & 10 & 500 & 0 & 4000000 & 33 & $8.3\cdot10^{-6}$ & $1.1\cdot10^{-5}$ & 0.8 \\
+  18 & flat & 11 & 500 & 0 & 4000000 & 0 & -- & $7.5\cdot10^{-7}$ & 0.0 \\
+  24 & flat & 7 & 100 & 0 & 800000 & 88195 & $1.1\cdot10^{-1}$ & $1.1\cdot10^{-1}$ & 100.0 \\
+  24 & flat & 8 & 100 & 0 & 800000 & 33528 & $4.2\cdot10^{-2}$ & $4.2\cdot10^{-2}$ & 100.0 \\
+  24 & flat & 9 & 200 & 0 & 1600000 & 21988 & $1.4\cdot10^{-2}$ & $1.4\cdot10^{-2}$ & 97.5 \\
+  24 & flat & 10 & 200 & 0 & 1600000 & 6987 & $4.4\cdot10^{-3}$ & $4.5\cdot10^{-3}$ & 55.0 \\
+  24 & flat & 11 & 500 & 0 & 4000000 & 1298 & $3.2\cdot10^{-4}$ & $3.4\cdot10^{-4}$ & 21.6 \\
+  24 & flat & 12 & 500 & 0 & 4000000 & 121 & $3.0\cdot10^{-5}$ & $3.5\cdot10^{-5}$ & 3.4 \\
+  24 & flat & 13 & 500 & 0 & 4000000 & 15 & $3.8\cdot10^{-6}$ & $5.8\cdot10^{-6}$ & 0.8 \\
+  24 & flat & 14 & 500 & 0 & 4000000 & 0 & -- & $7.5\cdot10^{-7}$ & 0.0 \\
+  36 & flat & 10 & 100 & 0 & 800000 & 185081 & $2.3\cdot10^{-1}$ & $2.3\cdot10^{-1}$ & 100.0 \\
+  36 & flat & 11 & 100 & 0 & 800000 & 66256 & $8.3\cdot10^{-2}$ & $8.3\cdot10^{-2}$ & 100.0 \\
+  36 & flat & 12 & 100 & 0 & 800000 & 27519 & $3.4\cdot10^{-2}$ & $3.5\cdot10^{-2}$ & 100.0 \\
+  36 & flat & 13 & 200 & 0 & 1600000 & 5374 & $3.4\cdot10^{-3}$ & $3.4\cdot10^{-3}$ & 68.0 \\
+  36 & flat & 14 & 400 & 0 & 3200000 & 1897 & $5.9\cdot10^{-4}$ & $6.2\cdot10^{-4}$ & 25.0 \\
+  36 & flat & 15 & 500 & 0 & 4000000 & 345 & $8.6\cdot10^{-5}$ & $9.4\cdot10^{-5}$ & 5.6 \\
+  36 & flat & 16 & 500 & 0 & 4000000 & 18 & $4.5\cdot10^{-6}$ & $6.7\cdot10^{-6}$ & 0.8 \\
+  36 & flat & 17 & 500 & 0 & 4000000 & 0 & -- & $7.5\cdot10^{-7}$ & 0.0 \\
+  48 & flat & 14 & 100 & 0 & 800000 & 98440 & $1.2\cdot10^{-1}$ & $1.2\cdot10^{-1}$ & 100.0 \\
+  48 & flat & 15 & 100 & 0 & 800000 & 50286 & $6.3\cdot10^{-2}$ & $6.3\cdot10^{-2}$ & 100.0 \\
+  48 & flat & 16 & 200 & 0 & 1600000 & 13440 & $8.4\cdot10^{-3}$ & $8.5\cdot10^{-3}$ & 96.0 \\
+  48 & flat & 17 & 200 & 0 & 1600000 & 2975 & $1.9\cdot10^{-3}$ & $1.9\cdot10^{-3}$ & 66.0 \\
+  48 & flat & 18 & 500 & 0 & 4000000 & 4982 & $1.2\cdot10^{-3}$ & $1.3\cdot10^{-3}$ & 17.4 \\
+  48 & flat & 19 & 500 & 0 & 4000000 & 142 & $3.5\cdot10^{-5}$ & $4.1\cdot10^{-5}$ & 3.8 \\
+  48 & flat & 20 & 500 & 0 & 4000000 & 37 & $9.2\cdot10^{-6}$ & $1.2\cdot10^{-5}$ & 1.0 \\
+  48 & flat & 21 & 500 & 0 & 4000000 & 0 & -- & $7.5\cdot10^{-7}$ & 0.0 \\
+  54 & flat & 15 & 100 & 0 & 800000 & 158539 & $2.0\cdot10^{-1}$ & $2.0\cdot10^{-1}$ & 100.0 \\
+  54 & flat & 16 & 100 & 0 & 800000 & 79062 & $9.9\cdot10^{-2}$ & $9.9\cdot10^{-2}$ & 100.0 \\
+  54 & flat & 17 & 100 & 0 & 800000 & 35305 & $4.4\cdot10^{-2}$ & $4.5\cdot10^{-2}$ & 100.0 \\
+  54 & flat & 18 & 200 & 0 & 1600000 & 7197 & $4.5\cdot10^{-3}$ & $4.6\cdot10^{-3}$ & 79.5 \\
+  54 & flat & 19 & 300 & 0 & 2400000 & 6584 & $2.7\cdot10^{-3}$ & $2.8\cdot10^{-3}$ & 44.0 \\
+  54 & flat & 20 & 500 & 0 & 4000000 & 474 & $1.2\cdot10^{-4}$ & $1.3\cdot10^{-4}$ & 7.8 \\
+  54 & flat & 21 & 500 & 0 & 4000000 & 67 & $1.7\cdot10^{-5}$ & $2.1\cdot10^{-5}$ & 1.6 \\
+  54 & flat & 22 & 500 & 0 & 4000000 & 13 & $3.2\cdot10^{-6}$ & $5.2\cdot10^{-6}$ & 0.2 \\
+  54 & flat & 23 & 500 & 0 & 4000000 & 0 & -- & $7.5\cdot10^{-7}$ & 0.0 \\
+  12 & medium & 3 & 200 & 4 & 1568000 & 372942 & $2.4\cdot10^{-1}$ & $2.4\cdot10^{-1}$ & 100.0 \\
+  12 & medium & 4 & 100 & 0 & 800000 & 76642 & $9.6\cdot10^{-2}$ & $9.6\cdot10^{-2}$ & 100.0 \\
+  12 & medium & 5 & 100 & 0 & 800000 & 45632 & $5.7\cdot10^{-2}$ & $5.7\cdot10^{-2}$ & 100.0 \\
+  12 & medium & 6 & 200 & 0 & 1600000 & 10549 & $6.6\cdot10^{-3}$ & $6.7\cdot10^{-3}$ & 88.5 \\
+  12 & medium & 7 & 200 & 0 & 1600000 & 3082 & $1.9\cdot10^{-3}$ & $2.0\cdot10^{-3}$ & 54.0 \\
+  12 & medium & 8 & 500 & 0 & 4000000 & 1367 & $3.4\cdot10^{-4}$ & $3.6\cdot10^{-4}$ & 16.2 \\
+  12 & medium & 9 & 500 & 0 & 4000000 & 198 & $4.9\cdot10^{-5}$ & $5.6\cdot10^{-5}$ & 2.8 \\
+  12 & medium & 10 & 500 & 0 & 4000000 & 5 & $1.3\cdot10^{-6}$ & $2.6\cdot10^{-6}$ & 0.2 \\
+  12 & medium & 11 & 500 & 0 & 4000000 & 0 & -- & $7.5\cdot10^{-7}$ & 0.0 \\
+  24 & medium & 8 & 100 & 0 & 800000 & 119181 & $1.5\cdot10^{-1}$ & $1.5\cdot10^{-1}$ & 100.0 \\
+  24 & medium & 9 & 100 & 0 & 800000 & 64510 & $8.1\cdot10^{-2}$ & $8.1\cdot10^{-2}$ & 100.0 \\
+  24 & medium & 10 & 100 & 0 & 800000 & 20897 & $2.6\cdot10^{-2}$ & $2.6\cdot10^{-2}$ & 100.0 \\
+  24 & medium & 11 & 200 & 0 & 1600000 & 8325 & $5.2\cdot10^{-3}$ & $5.3\cdot10^{-3}$ & 82.5 \\
+  24 & medium & 12 & 300 & 0 & 2400000 & 6773 & $2.8\cdot10^{-3}$ & $2.9\cdot10^{-3}$ & 37.0 \\
+  24 & medium & 13 & 500 & 0 & 4000000 & 1041 & $2.6\cdot10^{-4}$ & $2.7\cdot10^{-4}$ & 13.4 \\
+  24 & medium & 14 & 500 & 0 & 4000000 & 128 & $3.2\cdot10^{-5}$ & $3.7\cdot10^{-5}$ & 2.0 \\
+  24 & medium & 15 & 500 & 0 & 4000000 & 15 & $3.8\cdot10^{-6}$ & $5.8\cdot10^{-6}$ & 0.4 \\
+  24 & medium & 16 & 500 & 0 & 4000000 & 0 & -- & $7.5\cdot10^{-7}$ & 0.0 \\
+  54 & medium & 17 & 100 & 0 & 800000 & 151331 & $1.9\cdot10^{-1}$ & $1.9\cdot10^{-1}$ & 100.0 \\
+  54 & medium & 18 & 100 & 0 & 800000 & 66012 & $8.3\cdot10^{-2}$ & $8.3\cdot10^{-2}$ & 100.0 \\
+  54 & medium & 19 & 200 & 0 & 1600000 & 34121 & $2.1\cdot10^{-2}$ & $2.2\cdot10^{-2}$ & 98.5 \\
+  54 & medium & 20 & 200 & 0 & 1600000 & 7700 & $4.8\cdot10^{-3}$ & $4.9\cdot10^{-3}$ & 72.0 \\
+  54 & medium & 21 & 300 & 0 & 2400000 & 2711 & $1.1\cdot10^{-3}$ & $1.2\cdot10^{-3}$ & 33.7 \\
+  54 & medium & 22 & 500 & 0 & 4000000 & 700 & $1.8\cdot10^{-4}$ & $1.9\cdot10^{-4}$ & 9.0 \\
+  54 & medium & 23 & 500 & 0 & 4000000 & 124 & $3.1\cdot10^{-5}$ & $3.6\cdot10^{-5}$ & 1.6 \\
+  54 & medium & 24 & 500 & 0 & 4000000 & 7 & $1.8\cdot10^{-6}$ & $3.3\cdot10^{-6}$ & 0.2 \\
+  54 & medium & 25 & 500 & 0 & 4000000 & 0 & -- & $7.5\cdot10^{-7}$ & 0.0 \\
+\end{longtable}
+\endgroup

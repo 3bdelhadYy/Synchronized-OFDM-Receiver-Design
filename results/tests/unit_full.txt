@@ -1,0 +1,113 @@
+Running test_agc
+.......... ...
+Done test_agc
+__________
+
+Running test_annexg
+.....
+Done test_annexg
+__________
+
+Running test_channel
+.........
+Done test_channel
+__________
+
+Running test_channel_estimation
+..
+Done test_channel_estimation
+__________
+
+Running test_coarse_cfo
+Coarse CFO: true     +0.0 kHz -> estimate     +0.0000 kHz
+Coarse CFO: true   +200.0 kHz -> estimate   +200.0000 kHz
+Coarse CFO: true   -200.0 kHz -> estimate   -200.0000 kHz
+Coarse CFO: true   +600.0 kHz -> estimate   +600.0000 kHz
+Coarse CFO: true   -600.0 kHz -> estimate   -600.0000 kHz
+Coarse CFO: true   +700.0 kHz -> estimate   -550.0000 kHz
+.Coarse CFO RMSE: SNR +20 dB, 200 trials -> 749.3 Hz
+Coarse CFO RMSE: SNR +10 dB, 200 trials -> 2693.1 Hz
+Coarse CFO RMSE: SNR +0 dB, 200 trials -> 16718.5 Hz
+.Noiseless CFO compensation residual: 7.71e-13 Hz
+20 dB CFO true residual RMS: 655.8 Hz (original 250000 Hz)
+..
+Done test_coarse_cfo
+__________
+
+Running test_config
+....
+Done test_config
+__________
+
+Running test_cp_timing
+...CP timing AWGN (18 dB): exact rate 1.0000, RMSE 0.0000 samples (200 trials)
+...
+Done test_cp_timing
+__________
+
+Running test_decoding
+.........
+Done test_decoding
+__________
+
+Running test_demapper
+....
+Done test_demapper
+__________
+
+Running test_equalizer
+.....
+Done test_equalizer
+__________
+
+Running test_fine_cfo
+..Fine CFO AWGN (10 dB): RMSE 1946.2 Hz, predicted 1966.0 Hz (400 trials)
+.Coarse then fine (10 dB): mean |err| coarse 2035.8 Hz, fine 1591.4 Hz (200 trials, 200 detected)
+.
+Done test_fine_cfo
+__________
+
+Running test_fixed_arithmetic
+.......... .......... .....
+Done test_fixed_arithmetic
+__________
+
+Running test_ltf_timing
+...LTF AWGN (10 dB): found rate 1.0000, timing RMSE 0.0000 samples (100 trials)
+.LTF noise-only: false-alarm rate 0.0000 (60 trials)
+..
+Done test_ltf_timing
+__________
+
+Running test_ofdm_demod
+...
+Done test_ofdm_demod
+__________
+
+Running test_preamble
+...
+Done test_preamble
+__________
+
+Running test_stf_detection
+...STF detection: SNR +20.0 dB -> 100/100 = 1.000
+STF detection: SNR +10.0 dB -> 100/100 = 1.000
+STF detection: SNR  +5.0 dB -> 100/100 = 1.000
+STF detection: SNR  +0.0 dB -> 93/100 = 0.930
+STF detection: SNR  -5.0 dB -> 2/100 = 0.020
+STF detection: SNR -10.0 dB -> 0/100 = 0.000
+STF detection: SNR -15.0 dB -> 0/100 = 0.000
+.STF noise-only false alarms: 0/300 = 0.0000, exact 95% upper bound 0.0099
+.32-sample burst: 50/50 crossed threshold, 0/50 found; 160-sample STF: 50/50 found
+.Detector/run comparison over 200 signals: 159 found
+.
+Done test_stf_detection
+__________
+
+Running test_tx_chain
+..........
+Done test_tx_chain
+__________
+
+
+Test summary (unit, full): 119 passed, 0 failed, 119 total.

@@ -1,0 +1,10 @@
+# d7_sensitivity, git 2eb6d9c (uncommitted: agc/), seed 1700, MATLAB 2025b
+decision,criterion,weightFactor,winner,total,changes,winnerWithoutRejection,changesWithoutRejection
+D7,longPer,0.5,tracking on,4.43636363636364,0,tracking on,0
+D7,longPer,1.5,tracking on,4.76363636363636,0,tracking on,0
+D7,shortPer,0.5,tracking on,4.55,0,tracking on,0
+D7,shortPer,1.5,tracking on,4.65,0,tracking on,0
+D7,evmDb,0.5,tracking on,4.56470588235294,0,tracking on,0
+D7,evmDb,1.5,tracking on,4.63529411764706,0,tracking on,0
+D7,tracks,0.5,tracking on,4.8,0,tracking on,0
+D7,tracks,1.5,tracking on,4.4,0,tracking on,0

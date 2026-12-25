@@ -1,0 +1,4 @@
+# d7, git 2eb6d9c (uncommitted: agc/), seed 1700, MATLAB 2025b
+decision,alternative,longPer_value,longPer_score,shortPer_value,shortPer_score,evmDb_value,evmDb_score,tracks_value,tracks_score,total,rejected,reason,tied,selected,winnerWithoutRejection,per_medium20dB_1500oct,evm_medium20dB_1500oct,per_flat6dB_100oct,evm_flat6dB_100oct,per_flat10dB_100oct,evm_flat10dB_100oct,per_flat20dB_100oct,evm_flat20dB_100oct,packetsLong,packetsShortPerSnr
+D7,tracking on,0,5,0.022,5,-16.6384827193094,5,1,3,4.6,0,,0,1,1,0,-14.696490429836,0.044,-3.88528203790201,0,-8.37864979847504,0,-18.5804750087828,1000,2000
+D7,tracking off,0.846,1,0.5725,1,-5.920416191093,1,0,5,1.8,0,,0,0,0,0.846,1.49857608226816,0.701,0.231156882274809,0.444,-3.40930679801532,0.006,-13.3394084644542,1000,2000

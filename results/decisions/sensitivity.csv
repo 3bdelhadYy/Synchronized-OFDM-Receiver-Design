@@ -1,0 +1,68 @@
+# sensitivity, git ff92dee (uncommitted: agc/), seed none, MATLAB 2025b
+decision,criterion,weightFactor,winner,total,changes,winnerWithoutRejection,changesWithoutRejection
+D1,missed,0.5,L=32,4.49230769230769,0,L=32,0
+D1,missed,1.5,L=32,4.70769230769231,0,L=32,0
+D1,falseAlarm,0.5,L=32,4.53333333333333,0,L=32,0
+D1,falseAlarm,1.5,L=32,4.66666666666667,0,L=32,0
+D1,cfoRmsHz,0.5,L=32,4.7,0,L=32,0
+D1,cfoRmsHz,1.5,L=32,4.5,0,L=32,0
+D1,costWords,0.5,L=32,4.65294117647059,0,L=32,0
+D1,costWords,1.5,L=32,4.54705882352941,0,L=32,0
+D2,missed,0.5,thr=0.2 run=16,5,0,thr=0.2 run=16,0
+D2,missed,1.5,thr=0.2 run=16,5,0,thr=0.2 run=16,0
+D2,falseAlarm,0.5,thr=0.2 run=16,5,0,thr=0.2 run=16,0
+D2,falseAlarm,1.5,thr=0.2 run=16,5,0,thr=0.2 run=16,0
+D2,multipathMissed,0.5,thr=0.2 run=16,5,0,thr=0.2 run=16,0
+D2,multipathMissed,1.5,thr=0.2 run=16,5,0,thr=0.2 run=16,0
+D3,rmsHz,0.5,coarse then fine,4.46666666666667,0,coarse only,0
+D3,rmsHz,1.5,coarse then fine,4.73333333333333,0,coarse only,0
+D3,capturedHz,0.5,coarse then fine,4.46666666666667,0,coarse only,0
+D3,capturedHz,1.5,coarse then fine,4.73333333333333,0,coarse only,0
+D3,costMults,0.5,coarse then fine,4.8,0,coarse only,0
+D3,costMults,1.5,coarse then fine,4.4,0,coarse only,0
+D4,awgnFailures,0.5,pair,5,0,pair,0
+D4,awgnFailures,1.5,pair,5,0,pair,0
+D4,multipathFailures,0.5,pair,5,0,pair,0
+D4,multipathFailures,1.5,pair,5,0,pair,0
+D4,cost,0.5,pair,5,0,pair,0
+D4,cost,1.5,pair,5,0,pair,0
+D5,awgnPer,0.5,first,4.51428571428571,0,off,0
+D5,awgnPer,1.5,first,4.68571428571429,0,off,0
+D5,multipathPer,0.5,first,4.51428571428571,0,off,0
+D5,multipathPer,1.5,first,4.68571428571429,0,off,0
+D5,shiftPer,0.5,first,4.55,0,off,0
+D5,shiftPer,1.5,first,4.65,0,off,0
+D5,costSymbols,0.5,first,4.8,0,off,0
+D5,costSymbols,1.5,first,4.4,0,off,0
+D6,snrLossDb,0.5,mmse,5,0,mmse,0
+D6,snrLossDb,1.5,mmse,5,0,mmse,0
+D6,peakOutput,0.5,mmse,5,0,mmse,0
+D6,peakOutput,1.5,mmse,5,0,mmse,0
+D6,opsPerSubcarrier,0.5,mmse,5,0,mmse,0
+D6,opsPerSubcarrier,1.5,mmse,5,0,mmse,0
+D7,longPer,0.5,tracking on,4.43636363636364,0,tracking on,0
+D7,longPer,1.5,tracking on,4.76363636363636,0,tracking on,0
+D7,shortPer,0.5,tracking on,4.55,0,tracking on,0
+D7,shortPer,1.5,tracking on,4.65,0,tracking on,0
+D7,evmDb,0.5,tracking on,4.56470588235294,0,tracking on,0
+D7,evmDb,1.5,tracking on,4.63529411764706,0,tracking on,0
+D7,tracks,0.5,tracking on,4.8,0,tracking on,0
+D7,tracks,1.5,tracking on,4.4,0,tracking on,0
+D8 inputBits,snrLossDb,0.5,6,4.64772727272727,0,6,0
+D8 inputBits,snrLossDb,1.5,6,4.85227272727273,0,6,0
+D8 inputBits,cfoRmsHz,0.5,6,4.875,0,6,0
+D8 inputBits,cfoRmsHz,1.5,6,4.625,0,6,0
+D8 inputBits,cost,0.5,6,4.69642857142857,0,6,0
+D8 inputBits,cost,1.5,6,4.80357142857143,0,6,0
+D8 ncoAmpBits,snrLossDb,0.5,8,5,0,8,0
+D8 ncoAmpBits,snrLossDb,1.5,8,5,0,8,0
+D8 ncoAmpBits,cfoRmsHz,0.5,8,5,0,8,0
+D8 ncoAmpBits,cfoRmsHz,1.5,8,5,0,8,0
+D8 ncoAmpBits,cost,0.5,8,5,0,8,0
+D8 ncoAmpBits,cost,1.5,8,5,0,8,0
+D8 cordicIter,snrLossDb,0.5,8,5,0,8,0
+D8 cordicIter,snrLossDb,1.5,8,5,0,8,0
+D8 cordicIter,cfoRmsHz,0.5,8,5,0,8,0
+D8 cordicIter,cfoRmsHz,1.5,8,5,0,8,0
+D8 cordicIter,cost,0.5,8,5,0,8,0
+D8 cordicIter,cost,1.5,8,5,0,8,0

@@ -1,0 +1,20 @@
+# d8_sensitivity, git 2eb6d9c (uncommitted: agc/), seed 1800, MATLAB 2025b
+decision,criterion,weightFactor,winner,total,changes,winnerWithoutRejection,changesWithoutRejection
+D8 inputBits,snrLossDb,0.5,6,4.64772727272727,0,6,0
+D8 inputBits,snrLossDb,1.5,6,4.85227272727273,0,6,0
+D8 inputBits,cfoRmsHz,0.5,6,4.875,0,6,0
+D8 inputBits,cfoRmsHz,1.5,6,4.625,0,6,0
+D8 inputBits,cost,0.5,6,4.69642857142857,0,6,0
+D8 inputBits,cost,1.5,6,4.80357142857143,0,6,0
+D8 ncoAmpBits,snrLossDb,0.5,8,5,0,8,0
+D8 ncoAmpBits,snrLossDb,1.5,8,5,0,8,0
+D8 ncoAmpBits,cfoRmsHz,0.5,8,5,0,8,0
+D8 ncoAmpBits,cfoRmsHz,1.5,8,5,0,8,0
+D8 ncoAmpBits,cost,0.5,8,5,0,8,0
+D8 ncoAmpBits,cost,1.5,8,5,0,8,0
+D8 cordicIter,snrLossDb,0.5,8,5,0,8,0
+D8 cordicIter,snrLossDb,1.5,8,5,0,8,0
+D8 cordicIter,cfoRmsHz,0.5,8,5,0,8,0
+D8 cordicIter,cfoRmsHz,1.5,8,5,0,8,0
+D8 cordicIter,cost,0.5,8,5,0,8,0
+D8 cordicIter,cost,1.5,8,5,0,8,0

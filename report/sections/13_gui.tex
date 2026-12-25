@@ -1,0 +1,53 @@
+\chapter{Graphical Interface}
+\label{ch:gui}
+
+The interface is started with \path{gui/ofdm_gui.m}. It has no receiver processing of its own: it
+calls \path{simulate_link}, \path{receiver_fixed}, \path{ber_sweep}, \path{agc} and \path{run_tests},
+so for the same settings and seed it shows the same numbers as the scripts.
+
+A panel on the left sets the data rate, packet length, channel, SNR (or no noise), CFO, samples
+before the packet, random seed, equalizer, pilot tracking, CP timing mode, detection threshold and
+window length, with buttons to run, reset and export. The tabs on the right are:
+\begin{itemize}
+  \item \textbf{Stages}: plots of the received signal, STF metric, CFO, LTF timing, CP timing,
+        channel estimate, constellation and pilot phase.
+  \item \textbf{Results}: true against estimated values with a pass or fail mark. The marks use
+        detection, a CFO error of at most 3.1~kHz (1\,\% of the subcarrier spacing), a timing error of
+        at most one sample, the right rate and length, and no bit errors. The EVM limit of the
+        standard is shown only as a reference, because it is a transmitter requirement. These marks
+        are a display aid and not test criteria.
+  \item \textbf{Tests}: runs the unit and system tests in quick or full mode.
+  \item \textbf{Float vs Fixed}: the same packet through both receivers, with the fields of
+        \path{fixed_config} adjustable, and CFO error, timing error, EVM, BER and saturation count
+        side by side.
+  \item \textbf{BER Sweep}: live BER and PER plots that can be cancelled. Points without errors are
+        drawn at their 95\,\% upper bound, and points with few packets are marked.
+  \item \textbf{Text Message}: sends a typed sentence and shows what arrives.
+  \item \textbf{AGC}: input and output amplitude and the gain.
+\end{itemize}
+The export button saves the settings and filled tables as CSV and the current view as PDF and PNG in
+\path{results/gui/}.
+
+Figures~\ref{fig:guistages} to~\ref{fig:guifixed} show one run on the \texttt{medium} channel at
+20~dB with 100~kHz CFO (\path{report/evidence/gui_screenshots.m}).
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.95\linewidth]{figures/gui_stages.png}
+  \caption{Control panel and stage viewer showing the STF metric.}
+  \label{fig:guistages}
+\end{figure}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.95\linewidth]{figures/gui_results.png}
+  \caption{True and estimated values.}
+  \label{fig:guiresults}
+\end{figure}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.95\linewidth]{figures/gui_fixed.png}
+  \caption{Floating point against fixed point on the same packet.}
+  \label{fig:guifixed}
+\end{figure}

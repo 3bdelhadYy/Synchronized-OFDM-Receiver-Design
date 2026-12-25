@@ -1,0 +1,104 @@
+\section{Fixed-Point Implementation}
+\label{sec:fixed}
+
+The received samples, STF correlation and energies, CFO phase estimates, numerically controlled
+oscillator (NCO), complex rotation and LTF and CP correlations are done in integers; the FFT and what
+follows stay in floating point, as the brief allows~\cite{brief}. Our integer code matches a MATLAB fixed-point reference model on all 43362 tested values. In Table~\ref{tab:formats},
+s$W$/u$W$ is a signed/unsigned word of $W$ bits and F the fraction bits.
+
+\begin{table}[htbp]
+  \centering
+  \footnotesize
+  \setlength{\tabcolsep}{4pt}
+  \begin{tabular}{L{5.6cm}lrL{3.3cm}L{3.6cm}}
+    \toprule
+    Signal & Word & F & Rounding & Overflow \\
+    \midrule
+    Input I and Q & s8 & 7 & nearest & saturate, counted \\
+    STF product; $P$, $E_1$, $E_2$ & s17; s23 & 14 & exact & cannot occur \\
+    Sum of $P$ over plateau & s32 & 14 & exact & cannot occur \\
+    Detection decision inputs; threshold & s18; u10 & 0; 10 & common shift; nearest & cannot occur \\
+    CORDIC $x$, $y$; angle (turns) & s20; s24 & 0 & floor & angle wraps (correct) \\
+    NCO frequency word, phase accumulator & u24 & 24 & nearest & wraps \\
+    NCO table address (12 bits); sine, cosine & s8 & 6 & truncate; nearest & cannot occur \\
+    Corrected samples & s11 & 9 & nearest, once & saturate (cannot occur) \\
+    Fine CFO sum & s29 & 18 & exact & cannot occur \\
+    LTF reference; correlation; energy & s8; s26; s29 & 9; 18; 18 & nearest; exact; exact & cannot occur \\
+    CP sum & s27 & 18 & exact & cannot occur \\
+    Metrics $\rho$, $\mu^2$ & u17 & 16 & floor & clip to 1 \\
+    \bottomrule
+  \end{tabular}
+  \caption{Fixed-point formats.}
+  \label{tab:formats}
+\end{table}
+
+\textbf{Why these formats.} A product of two $W$-bit numbers needs $2W$ bits, a complex product one
+more and a sum of $n$ terms $\lceil\log_2 n\rceil$ more, so only the input can saturate. Detection tests
+$|P|^2\ge0.2E_1E_2$, with no division, after shifting all three so that the energies fit 18 bits. The
+CFO angle comes from a CORDIC~\cite{volder1959}. The fine correction is applied to the original input
+with one combined NCO word, so samples are rounded once. Very weak noise, only a few values of $\pm1$
+LSB, can look periodic, so we also require $E_1,E_2\ge64$; on noise from $-60$ to 0 dB this reduced
+173 false alarms to none, but signals about 30 dB below nominal are then missed.
+
+\textbf{Quantization, range and overflow.} The input gain puts the signal at $-12$ dBFS. For $B$ bits,
+$\mathrm{SQNR}\approx6.02B+\text{level}+1.76$ dB, about 38 dB for 8 bits (measured 38.0). The Gaussian
+clipping probability is about $2\cdot10^{-8}$. STF and LTF peaks stay below 0.36 of full scale, one
+SIGNAL case reaches 1.045 and random DATA 0.75 to 1.12. A payload equal to the scrambler sequence
+reaches 1.25 to 1.88: it still decodes at 6 to 18 Mbit/s, but at 24 to 54 Mbit/s the fixed-point receiver
+has 24 to 381 bit errors out of 800, while floating point has none. A level of $-18$ dBFS fixes this but
+costs 6 dB of SQNR, so we accept the limitation.
+
+\textbf{CFO accuracy.} Table~\ref{tab:nco} changes one word length with the others long. At 20 dB noise dominates.
+
+\begin{table}[htbp]
+  \centering
+  \small
+  \begin{tabular}{lrr}
+    \toprule
+    Changed (values) & Max error, no noise (Hz) & RMS error, 20 dB (Hz) \\
+    \midrule
+    CORDIC iterations (6 / 8 / 12 / 16) & 1547 / 390 / 66 / 72 & 1125 / 696 / 634 / 633 \\
+    Phase bits (12 / 16 / 24) & 2435 / 158 / 72 & 1620 / 638 / 633 \\
+    Amplitude bits (6 / 8 / 12) & 987 / 138 / 72 & 636 / 636 / 633 \\
+    Table address bits (8 / 12) & 175 / 72 & 637 / 633 \\
+    \bottomrule
+  \end{tabular}
+  \caption{CFO error against word length, 200 packets.}
+  \label{tab:nco}
+\end{table}
+
+\textbf{Detection and timing.} Table~\ref{tab:inter} compares both receivers on the same 300 packets.
+The coarse CFO differs by about 900 Hz (CORDIC), which the fine stage removes. In some system tests
+SIGNAL was placed one sample later, and those packets still decoded.
+
+\begin{table}[htbp]
+  \centering
+  \small
+  \begin{tabular}{L{7.8cm}rrr}
+    \toprule
+    Fixed against floating point & flat 10 dB & flat 20 dB & medium 20 dB \\
+    \midrule
+    STF metric on plateau, largest difference & 0.007 & 0.012 & 0.018 \\
+    Packets with another STF plateau & 35 & 47 & 24 \\
+    Coarse / total CFO, RMS difference (Hz) & 919 / 244 & 883 / 222 & 911 / 240 \\
+    Corrected samples, error to signal (dB) & $-20.6$ & $-21.3$ & $-20.5$ \\
+    Packets with another LTF start / CP offset & 0 / 0 & 0 / 0 & 0 / 3 \\
+    Packets with other decoded bits & 0 & 0 & 0 \\
+    \bottomrule
+  \end{tabular}
+  \caption{Effect on intermediate results, detection and timing.}
+  \label{tab:inter}
+\end{table}
+
+\textbf{BER.} Figure~\ref{fig:fxber} shows the input word length (500 packets per point). At 5 dB
+floating point makes 1731 bit errors and fixed point 2597, 1763, 1754 and 1709 with 6, 8, 10 and 12
+bits. At 54 Mbit/s, 6 bits lose 0.71 dB and 8 bits 0.11 dB. With the three final word lengths together
+the loss at 10\,\% PER is at most 0.09 dB. We use 8 input bits, 8 amplitude bits, 8 CORDIC iterations,
+24 phase bits and a 12-bit table address.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.7\linewidth]{figures/fixed_ber.pdf}
+  \caption{BER and PER, floating point against fixed point with 6 to 12 input bits.}
+  \label{fig:fxber}
+\end{figure}

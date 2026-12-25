@@ -1,0 +1,29 @@
+ber
+MATLAB 2025b
+git a71e13c
+{
+  "octets": 1000,
+  "cfoMaxHz": 200000,
+  "nBefore": [
+    50,
+    300
+  ],
+  "maxPackets": 500,
+  "minPacketErrors": 100,
+  "batch": 100,
+  "stepDb": 1,
+  "seed": 4100,
+  "cfg": {
+    "stfL": 64,
+    "stfThreshold": 0.2,
+    "stfMinRun": 16,
+    "ltfMethod": "pair",
+    "ltfThreshold": 0.2,
+    "ltfPathRatio": 0.3,
+    "cpSearch": 4,
+    "backoff": 1,
+    "equalizer": "mmse",
+    "pilotTracking": true,
+    "cpMode": "first"
+  }
+}

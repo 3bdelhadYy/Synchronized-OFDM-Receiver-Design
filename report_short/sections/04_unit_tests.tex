@@ -1,0 +1,165 @@
+\section{Independent Algorithm Tests}
+\label{sec:unit}
+
+Each module's tests were written separately from the module, from its written interface. Expected
+values never come from the module under test: the truth is made from the standard, from analysis, from
+an input we chose (known offset, channel or bits) or from a plain-loop reference in the test. Random
+tests set their seed. The transmitter and channel are tested against Annex G of the standard and
+reference models. As we read the 1999 edition, its tables disagree on the scrambler seed (1011101, but
+1111111 for the samples of Table G.24), so each table is tested with its own. Three tests first failed
+because the expected value in the test was wrong; we changed each only after a separate measurement.
+
+When $e$ errors are seen in $n_t$ trials we give the one-sided 95\,\% Clopper--Pearson upper
+bound~\cite{clopper1934}, the $p_u$ with
+\begin{equation}
+  \sum_{i=0}^{e}\binom{n_t}{i}p_u^{\,i}(1-p_u)^{n_t-i} = 0.05, \qquad
+  p_u = 1-0.05^{1/n_t}\approx 3/n_t \ \text{ for } e=0 .
+  \label{eq:cp}
+\end{equation}
+
+All 119 unit tests pass in full mode. Table~\ref{tab:unit} gives them with longer runs of the single
+modules.
+
+\begingroup
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{longtable}{L{1.7cm}L{3.3cm}L{3.0cm}L{4.4cm}L{2.4cm}}
+  \caption{Independent tests of the receiver algorithms.}\label{tab:unit}\\
+  \toprule
+  Task & Conditions & Expected & Measured & Limitation \\
+  \midrule
+  \endfirsthead
+  \toprule
+  Task & Conditions & Expected & Measured & Limitation \\
+  \midrule
+  \endhead
+  \bottomrule
+  \endfoot
+  1 Packet detection & clean STF, zero input; AWGN $-4$ to 30 dB, 1000 packets each &
+    plateau near 1, no NaN; misses begin near $-0.9$ dB &
+    missed 95.9\,\% at $-4$ dB, 64.2 at $-2$, 6.4 at 0, 0.2 at 1; none from 2 dB (below 0.3\,\%) &
+    unreliable below 0 dB \\
+  \addlinespace
+  1 False alarms & 20000 noise records of 2000 samples; 32-sample periodic burst &
+    no false alarm; burst too short &
+    0 alarms, so $P_{FA}<1.5\cdot10^{-4}$ per record; burst never declared (50 trials) &
+    bound set by record count \\
+  \addlinespace
+  2 Coarse CFO, inside & 0 to $\pm600$ kHz; 500 trials at 5, 10, 20 dB &
+    exact without noise; correction leaves zero residual &
+    as expected; RMS about 5.2, 2.0, 0.49 kHz & -- \\
+  \addlinespace
+  2 near edge & 620 kHz & correct unless noise passes $\pm\pi$ &
+    RMS 527 kHz at 5 dB (18\,\% wrapped), 124 at 10 dB (1\,\%), 0.52 at 20 dB & wraps at low SNR \\
+  \addlinespace
+  2 outside & $\pm700$ kHz & wraps to $\mp550$ kHz & mean $\mp550$ kHz & cannot be detected \\
+  \addlinespace
+  3 LTF timing & known offsets; noise; four channels at 0, 5, 10, 20 dB, 1000 packets &
+    exact when clean, second peak 64 later; noise rejected &
+    as expected; no errors from 5 dB (below 0.3\,\%); at 0 dB 99.7 to 99.8\,\% of detected packets
+    exact, the rest 64 samples early & guard slips at 0 dB; follows strongest path \\
+  \addlinespace
+  4 Fine CFO & residual zero, $\pm$, outside range; AWGN &
+    exact inside, wrapped by 312.5 kHz outside; RMS near theory &
+    as expected; 2071 Hz at 10 dB (theory 1966) & above theory at low SNR \\
+  \addlinespace
+  4 Coarse against both & AWGN, up to 1000 trials &
+    fine stage reduces error; residual within its range &
+    RMS, coarse only to both: 17.7 to 7.7 kHz at 0 dB, 2048 to 2071 Hz at 10 dB, 492 to 643 Hz at
+    20 dB; largest residual 87.7 kHz & helps only below about 10 dB \\
+  \addlinespace
+  5 CP timing & known boundaries, start off by up to $\pm4$; Table~\ref{tab:cpres} &
+    metric 1 at boundary; $\ge95\,\%$ exact at 18 dB;~\eqref{eq:backoff} holds &
+    as expected; windows outside~\eqref{eq:backoff} fail on medium & weak on multipath \\
+  \addlinespace
+  6 Channel estimate, equalizer & known channel; medium, 2000 packets per SNR &
+    exact without noise; MSE $32\sigma^2$; symbols recovered &
+    as expected; MSE 0.39048 (theory 0.38944) at 0 dB, 0.00390 (0.00389) at 20 dB &
+    two training symbols only \\
+  \addlinespace
+  7 Data recovery & all rates; bad SIGNAL fields; noisy DATA against full-traceback reference &
+    clean bits exact; same as reference at 10 dB, at most 5\,\% more packet errors at 5 dB & as expected for all eight rates &
+    traceback 96 not exactly ML \\
+\end{longtable}
+\endgroup
+
+Figures~\ref{fig:det}, \ref{fig:cfo}, \ref{fig:timing} and~\ref{fig:chan} show the main curves.
+
+\begin{figure}[htbp]
+  \centering
+  \begin{subfigure}{0.46\linewidth}
+    \includegraphics[width=\linewidth]{figures/stf_metric.pdf}
+    \caption{Metric $M(d)$.}
+  \end{subfigure}\hfill
+  \begin{subfigure}{0.46\linewidth}
+    \includegraphics[width=\linewidth]{figures/sync_detection.pdf}
+    \caption{Detection probability.}
+  \end{subfigure}
+  \caption{STF packet detection.}
+  \label{fig:det}
+\end{figure}
+
+\begin{figure}[htbp]
+  \centering
+  \begin{subfigure}{0.46\linewidth}
+    \includegraphics[width=\linewidth]{figures/cfo_estimate_vs_true.pdf}
+    \caption{Coarse estimate and wrap.}
+  \end{subfigure}\hfill
+  \begin{subfigure}{0.46\linewidth}
+    \includegraphics[width=\linewidth]{figures/sync_cfo_rmse.pdf}
+    \caption{RMS error, coarse and fine.}
+  \end{subfigure}
+  \caption{CFO estimation.}
+  \label{fig:cfo}
+\end{figure}
+
+\begin{figure}[htbp]
+  \centering
+  \begin{subfigure}{0.46\linewidth}
+    \includegraphics[width=\linewidth]{figures/ltf_correlation.pdf}
+    \caption{$\rho(d)$ and $\Lambda(d)$ around LTF1.}
+  \end{subfigure}\hfill
+  \begin{subfigure}{0.46\linewidth}
+    \includegraphics[width=\linewidth]{figures/cp_metric.pdf}
+    \caption{CP metric, 8 symbols, 20 dB.}
+  \end{subfigure}
+  \caption{Timing metrics. Dotted lines in (b) mark the search range.}
+  \label{fig:timing}
+\end{figure}
+
+\begin{figure}[htbp]
+  \centering
+  \begin{subfigure}{0.44\linewidth}
+    \includegraphics[width=\linewidth]{figures/channel_estimate.pdf}
+    \caption{$|H(k)|$ and estimation error.}
+  \end{subfigure}\hfill
+  \begin{subfigure}{0.52\linewidth}
+    \includegraphics[width=\linewidth]{figures/constellation.pdf}
+    \caption{24 Mbit/s, medium, 22 dB.}
+  \end{subfigure}
+  \caption{Channel estimation, and symbols before and after equalization.}
+  \label{fig:chan}
+\end{figure}
+
+For CP timing, delayed copies widen the peak (Table~\ref{tab:cpres}). With one symbol, our setting, the
+exact boundary is found in only 17 to 64\,\% of multipath packets. A small early error stays inside the
+prefix and late moves are limited, so this did not change the PER (decision D5).
+
+\begin{table}[htbp]
+  \centering
+  \small
+  \begin{tabular}{lcrrrrrr}
+    \toprule
+    & & \multicolumn{3}{c}{exact, 1 symbol (\%)} & \multicolumn{3}{c}{exact, 8 symbols (\%)} \\
+    \cmidrule(lr){3-5}\cmidrule(lr){6-8}
+    Channel & valid $b$ & 0 dB & 10 dB & 20 dB & 0 dB & 10 dB & 20 dB \\
+    \midrule
+    flat   & 0--16 & 32.8 & 95.7 & 99.4 & 84.4 & 100.0 & 100.0 \\
+    short  & 0--12 & 18.2 & 55.8 & 63.5 & 70.4 & 98.0 & 99.0 \\
+    medium & 0--8  & 24.1 & 23.1 & 16.6 & 59.4 & 88.9 & 94.6 \\
+    long   & 0--1  & 19.4 & 40.7 & 60.4 & 76.1 & 99.5 & 100.0 \\
+    \bottomrule
+  \end{tabular}
+  \caption{CP timing under noise and delay spread, 1000 trials per point.}
+  \label{tab:cpres}
+\end{table}
